@@ -1,3 +1,12 @@
+Version 0.14.0 (2027-??-??)
+===========================
+
+New features:
+- Support JSON Feed and h-feed (microformat) newsfeeds
+
+Changes:
+- PHP 8.1 is now required
+
 Version 0.13.0 (2026-08-12)
 ===========================
 

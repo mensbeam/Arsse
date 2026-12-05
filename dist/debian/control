@@ -20,10 +20,9 @@ Description: Multi-protocol RSS/Atom newsfeed synchronization server
  server.
 Depends: ${misc:Depends},
          dbconfig-sqlite3 | dbconfig-pgsql | dbconfig-mysql | dbconfig-no-thanks,
-         php (>= 7.3.0),
+         php (>= 8.1.0),
          php-cli,
          php-intl,
-         php-json,
          php-xml,
          php-sqlite3 | php-pgsql | php-mysql
 Recommends: nginx | apache2,

@@ -11,9 +11,8 @@ The Arsse has the following requirements:
 - A Web server such as:
     - [Nginx](https://nginx.org)
     - [Apache HTTP server](https://httpd.apache.org) 2.4 or later
-- PHP 7.3.0 or later with the following extensions:
-    - [intl](https://php.net/manual/en/book.intl.php), [json](https://php.net/manual/en/book.json.php), [hash](https://php.net/manual/en/book.hash.php), [filter](https://php.net/manual/en/book.filter.php), and [dom](https://php.net/manual/en/book.dom.php)
-    - [simplexml](https://php.net/manual/en/book.simplexml.php), and [iconv](https://php.net/manual/en/book.iconv.php)
+- PHP 8.1.0 or later with the following extensions:
+    - [intl](https://php.net/manual/en/book.intl.php), [filter](https://php.net/manual/en/book.filter.php), and [dom](https://php.net/manual/en/book.dom.php)
     - One of:
         - [sqlite3](https://php.net/manual/en/book.sqlite3.php) or [pdo_sqlite](https://php.net/manual/en/ref.pdo-sqlite.php) for SQLite databases
         - [pgsql](https://php.net/manual/en/book.pgsql.php) or [pdo_pgsql](https://php.net/manual/en/ref.pdo-pgsql.php) for PostgreSQL 10 or later databases

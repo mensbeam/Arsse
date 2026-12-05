@@ -14,7 +14,7 @@ For illustrative purposes, this document assumes the `yay` [AUR helper](https://
 # Install the package
 sudo yay -S arsse
 # Enable the necessary PHP extensions; curl is optional but recommended; pdo_sqlite may be used instead of sqlite3, but this is not recommended
-sudo sed -i -e 's/^;\(extension=\(curl\|iconv\|intl\|sqlite3\)\)$/\1/' /etc/php/php.ini
+sudo sed -i -e 's/^;\(extension=\(curl\|intl\|sqlite3\)\)$/\1/' /etc/php/php.ini
 # Enable and start the necessary systemd units
 sudo systemctl enable php-fpm arsse
 sudo systemctl restart php-fpm arsse
@@ -41,7 +41,7 @@ The above instructions assume you will be using the `php` package as your PHP in
 
 ```sh
 # Enable the necessary PHP extensions; curl is optional but recommended; pdo_sqlite may be used instead of sqlite3, but this is not recommended
-sudo sed -i -e 's/^;\(extension=\(curl\|iconv\|intl\|sqlite3\)\)$/\1/' /etc/php-legacy/php.ini
+sudo sed -i -e 's/^;\(extension=\(curl\|intl\|sqlite3\)\)$/\1/' /etc/php-legacy/php.ini
 # Modify the system service's environment
 sudo sed -i -e 's/^ARSSE_PHP=.*/ARSSE_PHP=\/usr\/bin\/php-legacy/' /etc/webapps/arsse/systemd-environment
 # Modify the PAM environment for the administrative CLI

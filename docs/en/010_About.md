@@ -13,4 +13,3 @@ The Arsse currently supports several popular protocols; though more are within s
 At present the software should be considered in a "beta" state: besides a Web front-end, most features of similar software have been implemented, though bugs may remain. Areas of future work include:
 
 - Better packaging and configuration samples
-- A better newsfeed parser

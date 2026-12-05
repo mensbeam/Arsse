@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7c4772d8f73ebccf753d1f2396c94117",
+    "content-hash": "ee10402988ed10d1c5c96d1360e47971",
     "packages": [
         {
             "name": "docopt/docopt",
@@ -179,7 +179,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-05T19:48:21+00:00"
+            "time": "2026-12-01T23:28:28+00:00",
+            "published-time": "2026-12-01T23:29:44+00:00"
         },
         {
             "name": "guzzlehttp/promises",
@@ -263,7 +264,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-08-05T19:30:54+00:00"
+            "time": "2026-11-21T03:48:02+00:00",
+            "published-time": "2026-11-21T03:48:27+00:00"
         },
         {
             "name": "guzzlehttp/psr7",
@@ -384,7 +386,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-07-16T22:23:49+00:00"
+            "time": "2026-11-22T00:00:35+00:00",
+            "published-time": "2026-11-22T00:01:04+00:00"
         },
         {
             "name": "hosteurope/password-generator",
@@ -486,85 +489,6 @@
             "published-time": "2025-12-11T21:24:13+00:00"
         },
         {
-            "name": "kevinrob/guzzle-cache-middleware",
-            "version": "v2.1.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/Kevinrob/guzzle-cache-middleware.git",
-                "reference": "6952064f7747756b0be7b4c234c0fd7535ea4c8c"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/Kevinrob/guzzle-cache-middleware/zipball/6952064f7747756b0be7b4c234c0fd7535ea4c8c",
-                "reference": "6952064f7747756b0be7b4c234c0fd7535ea4c8c",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=5.5.0"
-            },
-            "require-dev": {
-                "cache/array-adapter": "^0.4",
-                "doctrine/cache": "^1.0",
-                "guzzlehttp/guzzle": "^6.0",
-                "illuminate/cache": "^5.0",
-                "league/flysystem": "^1.0",
-                "phpunit/phpunit": "^4.0 || ^5.0",
-                "psr/cache": "^1.0"
-            },
-            "suggest": {
-                "doctrine/cache": "This library have a lot of ready-to-use cache storage (to be use with Kevinrob\\GuzzleCache\\Storage\\DoctrineCacheStorage)",
-                "guzzlehttp/guzzle": "For using this library. It was created for Guzzle6. (but you can use it with any PSR-7 HTTP Client)",
-                "laravel/framework": "To be use with Kevinrob\\GuzzleCache\\Storage\\LaravelCacheStorage",
-                "league/flysystem": "To be use with Kevinrob\\GuzzleCache\\Storage\\FlysystemStorage",
-                "psr/cache": "To be use with Kevinrob\\GuzzleCache\\Storage\\Psr6CacheStorage"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Kevinrob\\GuzzleCache\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Kevin Robatel",
-                    "email": "kevinrob2@gmail.com",
-                    "homepage": "https://github.com/Kevinrob"
-                }
-            ],
-            "description": "A HTTP/1.1 Cache for Guzzle 6. It's a simple Middleware to be added in the HandlerStack. (RFC 7234)",
-            "homepage": "https://github.com/Kevinrob/guzzle-cache-middleware",
-            "keywords": [
-                "Etag",
-                "Flysystem",
-                "Guzzle",
-                "cache",
-                "cache-control",
-                "doctrine",
-                "expiration",
-                "guzzle6",
-                "handler",
-                "http",
-                "http 1.1",
-                "middleware",
-                "performance",
-                "php",
-                "promise",
-                "psr6",
-                "psr7",
-                "rfc7234",
-                "validation"
-            ],
-            "support": {
-                "issues": "https://github.com/Kevinrob/guzzle-cache-middleware/issues",
-                "source": "https://github.com/Kevinrob/guzzle-cache-middleware/tree/master"
-            },
-            "time": "2017-08-17T12:23:43+00:00"
-        },
-        {
             "name": "laminas/laminas-httphandlerrunner",
             "version": "2.13.0",
             "source": {
@@ -629,7 +553,8 @@
                     "type": "community_bridge"
                 }
             ],
-            "time": "2021-09-22T09:27:36+00:00"
+            "time": "2025-10-12T20:58:29+00:00",
+            "published-time": "2025-10-12T20:59:28+00:00"
         },
         {
             "name": "mensbeam/html-parser",
@@ -700,7 +625,8 @@
             "support": {
                 "source": "https://github.com/mensbeam/HTML-Parser/tree/1.4.6"
             },
-            "time": "2026-10-13T21:35:15+00:00"
+            "time": "2026-10-13T21:35:15+00:00",
+            "published-time": "2026-10-13T21:52:58+00:00"
         },
         {
             "name": "mensbeam/html-parser",
@@ -764,7 +690,64 @@
             "support": {
                 "source": "https://github.com/mensbeam/HTML-Parser/tree/1.4.3"
             },
-            "time": "2026-01-19T23:44:48+00:00"
+            "time": "2026-10-22T08:21:02+00:00",
+            "published-time": "2026-10-22T12:24:34+00:00"
+        },
+        {
+            "name": "mensbeam/html-urlresolver",
+            "version": "1.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://codeberg.org/mensbeam/html-urlresolver.git",
+                "reference": "49fc6bac31f94247c4d664295cdc459bfd368aad"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://codeberg.org/api/v1/repos/mensbeam/html-urlresolver/archive/49fc6bac31f94247c4d664295cdc459bfd368aad.zip",
+                "reference": "49fc6bac31f94247c4d664295cdc459bfd368aad",
+                "shasum": ""
+            },
+            "require": {
+                "ext-dom": "*",
+                "ext-uri": "*",
+                "php": ">=7.1"
+            },
+            "require-dev": {
+                "bamarni/composer-bin-plugin": "*",
+                "mensbeam/html-parser": "^1.4"
+            },
+            "suggest": {
+                "mensbeam/uri": "Implementation of ext-uri for PHP 8.4 and earlier"
+            },
+            "type": "library",
+            "extra": {
+                "bamarni-bin": {
+                    "bin-links": true,
+                    "forward-command": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MensBeam\\HTML\\": "lib/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "J. King",
+                    "email": "jking@jkingweb.ca"
+                }
+            ],
+            "description": "Resolve URLs in HTML documents",
+            "support": {
+                "issues": "https://codeberg.org/mensbeam/html-urlresolver/issues",
+                "source": "https://codeberg.org/mensbeam/html-urlresolver/tag/1.0.1"
+            },
+            "time": "2026-10-25T14:13:13+00:00",
+            "published-time": "2026-10-25T18:35:43+00:00"
         },
         {
             "name": "mensbeam/intl",
@@ -833,7 +816,7 @@
             "source": {
                 "type": "git",
                 "url": "https://code.mensbeam.com/MensBeam/lax/",
-                "reference": "3c4239cc1ce55bf370d63d16c1831415b8ba897c"
+                "reference": "87b1ca42e0305ddf931ba6e8504ec036234b9392"
             },
             "require": {
                 "ext-dom": "*",
@@ -900,7 +883,7 @@
                 }
             ],
             "description": "A lax newsfeed parser",
-            "time": "2026-12-05T01:04:28+00:00"
+            "time": "2026-12-05T15:15:42+00:00"
         },
         {
             "name": "mensbeam/microformats",
@@ -963,7 +946,8 @@
                 "issues": "https://github.com/mensbeam/microformats/issues",
                 "source": "https://github.com/mensbeam/microformats/tree/1.0.0"
             },
-            "time": "2026-10-25T21:11:42+00:00"
+            "time": "2026-10-25T21:11:42+00:00",
+            "published-time": "2026-10-25T21:12:08+00:00"
         },
         {
             "name": "mensbeam/mimesniff",
@@ -1014,7 +998,65 @@
                 "issues": "https://github.com/mensbeam/mime/issues",
                 "source": "https://github.com/mensbeam/mime/tree/0.3.0"
             },
-            "time": "2025-03-07T15:14:03+00:00"
+            "time": "2026-09-25T22:25:50+00:00",
+            "published-time": "2026-09-25T22:26:31+00:00"
+        },
+        {
+            "name": "mensbeam/readability",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://codeberg.org/mensbeam/readability.git",
+                "reference": "32b48df3efdbd2f29e0449414bbddfa26fc6b638"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://codeberg.org/api/v1/repos/mensbeam/readability/archive/32b48df3efdbd2f29e0449414bbddfa26fc6b638.zip",
+                "reference": "32b48df3efdbd2f29e0449414bbddfa26fc6b638",
+                "shasum": ""
+            },
+            "require": {
+                "ext-dom": "*",
+                "mensbeam/html-parser": "^1.4",
+                "mensbeam/uri": "^1.0",
+                "php": ">=8.0"
+            },
+            "require-dev": {
+                "bamarni/composer-bin-plugin": "*"
+            },
+            "type": "library",
+            "extra": {
+                "bamarni-bin": {
+                    "bin-links": true,
+                    "forward-command": true
+                }
+            },
+            "autoload": {
+                "files": [
+                    "lib/polyfill.php"
+                ],
+                "psr-4": {
+                    "MensBeam\\Readability\\": "lib/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "Apache-2.0"
+            ],
+            "authors": [
+                {
+                    "name": "J. King",
+                    "email": "jking@jkingweb.ca",
+                    "homepage": "https://jkingweb.ca/"
+                }
+            ],
+            "description": "A PHP port of Mozilla's Readability",
+            "support": {
+                "issues": "https://codeberg.org/mensbeam/readability/issues",
+                "source": "https://codeberg.org/mensbeam/readability/tag/1.0.0"
+            },
+            "time": "2026-09-03T11:09:41+00:00",
+            "published-time": "2026-09-03T15:47:30+00:00"
         },
         {
             "name": "mensbeam/uri",
@@ -1246,7 +1288,8 @@
             "support": {
                 "source": "https://github.com/php-fig/http-message/tree/2.0"
             },
-            "time": "2023-04-04T09:50:52+00:00"
+            "time": "2023-04-04T09:54:51+00:00",
+            "published-time": "2023-04-04T09:55:35+00:00"
         },
         {
             "name": "psr/http-server-handler",
@@ -1304,100 +1347,6 @@
             },
             "time": "2023-04-10T20:06:20+00:00",
             "published-time": "2023-04-10T20:07:30+00:00"
-        },
-        {
-            "name": "psr/log",
-            "version": "1.1.4",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/php-fig/log.git",
-                "reference": "d49695b909c3b7628b6289db5479a1c204601f11"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/php-fig/log/zipball/d49695b909c3b7628b6289db5479a1c204601f11",
-                "reference": "d49695b909c3b7628b6289db5479a1c204601f11",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=5.3.0"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-master": "1.1.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Psr\\Log\\": "Psr/Log/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "PHP-FIG",
-                    "homepage": "https://www.php-fig.org/"
-                }
-            ],
-            "description": "Common interface for logging libraries",
-            "homepage": "https://github.com/php-fig/log",
-            "keywords": [
-                "log",
-                "psr",
-                "psr-3"
-            ],
-            "support": {
-                "source": "https://github.com/php-fig/log/tree/1.1.4"
-            },
-            "time": "2021-05-03T11:20:27+00:00"
-        },
-        {
-            "name": "ralouphie/getallheaders",
-            "version": "3.0.3",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/ralouphie/getallheaders.git",
-                "reference": "120b605dfeb996808c31b6477290a714d356e822"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/ralouphie/getallheaders/zipball/120b605dfeb996808c31b6477290a714d356e822",
-                "reference": "120b605dfeb996808c31b6477290a714d356e822",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=5.6"
-            },
-            "require-dev": {
-                "php-coveralls/php-coveralls": "^2.1",
-                "phpunit/phpunit": "^5 || ^6.5"
-            },
-            "type": "library",
-            "autoload": {
-                "files": [
-                    "src/getallheaders.php"
-                ]
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Ralph Khattar",
-                    "email": "ralph.khattar@gmail.com"
-                }
-            ],
-            "description": "A polyfill for getallheaders.",
-            "support": {
-                "issues": "https://github.com/ralouphie/getallheaders/issues",
-                "source": "https://github.com/ralouphie/getallheaders/tree/develop"
-            },
-            "time": "2019-03-08T08:55:37+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -1468,7 +1417,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2024-09-25T14:11:13+00:00"
+            "time": "2026-09-16T14:15:10+00:00",
+            "published-time": "2026-11-04T11:25:34+00:00"
         },
         {
             "name": "symfony/polyfill-intl-idn",
@@ -1555,7 +1505,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-25T15:22:23+00:00"
+            "time": "2026-09-23T14:40:04+00:00",
+            "published-time": "2026-09-30T10:23:39+00:00"
         },
         {
             "name": "symfony/polyfill-intl-normalizer",
@@ -1640,7 +1591,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-05-25T13:48:31+00:00"
+            "time": "2026-09-23T22:02:09+00:00",
+            "published-time": "2026-09-30T10:23:47+00:00"
         },
         {
             "name": "symfony/polyfill-php80",
@@ -1724,7 +1676,89 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-10T16:19:22+00:00"
+            "time": "2026-09-25T15:50:05+00:00",
+            "published-time": "2026-09-30T10:23:35+00:00"
+        },
+        {
+            "name": "symfony/polyfill-php82",
+            "version": "v1.43.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/polyfill-php82.git",
+                "reference": "843bbe8b2a7934307b749751eede0f111f5d1cfc"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/polyfill-php82/zipball/843bbe8b2a7934307b749751eede0f111f5d1cfc",
+                "reference": "843bbe8b2a7934307b749751eede0f111f5d1cfc",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.2"
+            },
+            "type": "library",
+            "extra": {
+                "thanks": {
+                    "url": "https://github.com/symfony/polyfill",
+                    "name": "symfony/polyfill"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "bootstrap.php"
+                ],
+                "psr-4": {
+                    "Symfony\\Polyfill\\Php82\\": ""
+                },
+                "classmap": [
+                    "Resources/stubs"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Nicolas Grekas",
+                    "email": "p@tchwork.com"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Symfony polyfill backporting some PHP 8.2+ features to lower PHP versions",
+            "homepage": "https://symfony.com",
+            "keywords": [
+                "compatibility",
+                "polyfill",
+                "portable",
+                "shim"
+            ],
+            "support": {
+                "source": "https://github.com/symfony/polyfill-php82/tree/v1.43.0"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-09-25T15:50:05+00:00",
+            "published-time": "2026-09-30T10:23:32+00:00"
         }
     ],
     "packages-dev": [
@@ -1860,15 +1894,53 @@
                     "type": "ko_fi"
                 }
             ],
-            "time": "2026-02-20T18:53:16+00:00"
-        }
-    ],
-    "aliases": [
+            "time": "2026-11-17T16:10:12+00:00",
+            "published-time": "2026-11-17T16:12:15+00:00"
+        },
         {
-            "package": "laminas/laminas-xml",
-            "version": "dev-fixup",
-            "alias": "1.4.0",
-            "alias_normalized": "1.4.0.0"
+            "name": "ralouphie/getallheaders",
+            "version": "3.0.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/ralouphie/getallheaders.git",
+                "reference": "120b605dfeb996808c31b6477290a714d356e822"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/ralouphie/getallheaders/zipball/120b605dfeb996808c31b6477290a714d356e822",
+                "reference": "120b605dfeb996808c31b6477290a714d356e822",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=5.6"
+            },
+            "require-dev": {
+                "php-coveralls/php-coveralls": "^2.1",
+                "phpunit/phpunit": "^5 || ^6.5"
+            },
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "src/getallheaders.php"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Ralph Khattar",
+                    "email": "ralph.khattar@gmail.com"
+                }
+            ],
+            "description": "A polyfill for getallheaders.",
+            "support": {
+                "issues": "https://github.com/ralouphie/getallheaders/issues",
+                "source": "https://github.com/ralouphie/getallheaders/tree/develop"
+            },
+            "time": "2019-03-08T08:55:37+00:00",
+            "published-time": "2019-03-08T09:01:32+00:00"
         }
     ],
     "aliases": [],
@@ -1881,8 +1953,6 @@
     "platform": {
         "php": ">=8.1",
         "ext-intl": "*",
-        "ext-json": "*",
-        "ext-hash": "*",
         "ext-filter": "*",
         "ext-dom": "*"
     },

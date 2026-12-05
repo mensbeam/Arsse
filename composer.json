@@ -20,8 +20,6 @@
     "require": {
         "php": ">=8.1",
         "ext-intl": "*",
-        "ext-json": "*",
-        "ext-hash": "*",
         "ext-filter": "*",
         "ext-dom": "*",
         "mensbeam/mimesniff": "^0.4.0",
@@ -68,10 +66,6 @@
         }
     },
     "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/JKingweb/picoFeed-1/"
-        },
         {
             "type": "vcs",
             "url": "https://github.com/JKingweb/laminas-xml/"
