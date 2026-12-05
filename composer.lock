@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8060f4ee0d1c7ea1ca8f6fccc3468997",
+    "content-hash": "7c4772d8f73ebccf753d1f2396c94117",
     "packages": [
         {
             "name": "docopt/docopt",
@@ -56,26 +56,28 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "7.17.4",
+            "version": "7.15.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "12219cc5a3dbfa40f1795d1aefc8a610c2be2dc3"
+                "reference": "ae311b8f045ea93ce7b1c9cdb7cec06c53f944bc"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/12219cc5a3dbfa40f1795d1aefc8a610c2be2dc3",
-                "reference": "12219cc5a3dbfa40f1795d1aefc8a610c2be2dc3",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/ae311b8f045ea93ce7b1c9cdb7cec06c53f944bc",
+                "reference": "ae311b8f045ea93ce7b1c9cdb7cec06c53f944bc",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
-                "guzzlehttp/promises": "^2.6.2",
-                "guzzlehttp/psr7": "^2.13.7",
+                "guzzlehttp/promises": "^2.5.2",
+                "guzzlehttp/psr7": "^2.13",
                 "php": "^7.2.5 || ^8.0",
                 "psr/http-client": "^1.0",
+                "psr/http-factory": "^1.0",
                 "symfony/deprecation-contracts": "^2.5 || ^3.0",
-                "symfony/polyfill-php80": "^1.25"
+                "symfony/polyfill-php80": "^1.25",
+                "symfony/polyfill-php82": "^1.27"
             },
             "provide": {
                 "psr/http-client-implementation": "1.0"
@@ -83,10 +85,10 @@
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.8.2",
                 "ext-curl": "*",
-                "guzzle/client-integration-tests": "3.0.3",
-                "guzzlehttp/test-server": "^0.7",
+                "guzzle/client-integration-tests": "4.0.1",
+                "guzzlehttp/test-server": "^1.1",
                 "php-http/message-factory": "^1.1",
-                "phpunit/phpunit": "^8.5.52 || ^9.6.34",
+                "phpunit/phpunit": "^9.6.34",
                 "psr/log": "^1.1 || ^2.0 || ^3.0"
             },
             "suggest": {
@@ -102,9 +104,6 @@
                 }
             },
             "autoload": {
-                "files": [
-                    "src/functions_include.php"
-                ],
                 "psr-4": {
                     "GuzzleHttp\\": "src/"
                 }
@@ -164,7 +163,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/7.17.4"
+                "source": "https://github.com/guzzle/guzzle/tree/7.15.3"
             },
             "funding": [
                 {
@@ -180,30 +179,29 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-07T03:06:33+00:00",
-            "published-time": "2026-12-07T03:08:09+00:00"
+            "time": "2026-08-05T19:48:21+00:00"
         },
         {
             "name": "guzzlehttp/promises",
-            "version": "2.6.2",
+            "version": "2.5.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/promises.git",
-                "reference": "72e93ed2b1f3d8c09d1460c950bd5726face7ccd"
+                "reference": "2823687acff28b2dbe67b2508a6b300e2c3fa4ce"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/promises/zipball/72e93ed2b1f3d8c09d1460c950bd5726face7ccd",
-                "reference": "72e93ed2b1f3d8c09d1460c950bd5726face7ccd",
+                "url": "https://api.github.com/repos/guzzle/promises/zipball/2823687acff28b2dbe67b2508a6b300e2c3fa4ce",
+                "reference": "2823687acff28b2dbe67b2508a6b300e2c3fa4ce",
                 "shasum": ""
             },
             "require": {
-                "php": "^7.2.5 || ^8.0",
+                "php": "^7.4 || ^8.0",
                 "symfony/deprecation-contracts": "^2.5 || ^3.0"
             },
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.8.2",
-                "phpunit/phpunit": "^8.5.52 || ^9.6.34"
+                "phpunit/phpunit": "^9.6.34"
             },
             "type": "library",
             "extra": {
@@ -249,7 +247,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/promises/issues",
-                "source": "https://github.com/guzzle/promises/tree/2.6.2"
+                "source": "https://github.com/guzzle/promises/tree/2.5.2"
             },
             "funding": [
                 {
@@ -265,42 +263,43 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-21T03:45:23+00:00",
-            "published-time": "2026-11-21T03:46:19+00:00"
+            "time": "2026-08-05T19:30:54+00:00"
         },
         {
             "name": "guzzlehttp/psr7",
-            "version": "2.13.7",
+            "version": "2.13.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/psr7.git",
-                "reference": "efbd6638fa19e42cefbe89ed4f3467ed473991bb"
+                "reference": "dad89620b7a6edb60c15858442eb2e408b45d8f4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/psr7/zipball/efbd6638fa19e42cefbe89ed4f3467ed473991bb",
-                "reference": "efbd6638fa19e42cefbe89ed4f3467ed473991bb",
+                "url": "https://api.github.com/repos/guzzle/psr7/zipball/dad89620b7a6edb60c15858442eb2e408b45d8f4",
+                "reference": "dad89620b7a6edb60c15858442eb2e408b45d8f4",
                 "shasum": ""
             },
             "require": {
-                "php": "^7.2.5 || ^8.0",
-                "psr/http-factory": "^1.0",
-                "psr/http-message": "^1.1 || ^2.0",
-                "ralouphie/getallheaders": "^3.0",
+                "php": "^7.4 || ^8.0",
+                "psr/http-factory": "^1.1",
+                "psr/http-message": "^2.0",
                 "symfony/deprecation-contracts": "^2.5 || ^3.0",
-                "symfony/polyfill-php80": "^1.25"
+                "symfony/polyfill-php80": "^1.25",
+                "symfony/polyfill-php82": "^1.27"
             },
             "provide": {
-                "psr/http-factory-implementation": "1.0",
-                "psr/http-message-implementation": "1.0"
+                "psr/http-factory-implementation": "1.1",
+                "psr/http-message-implementation": "2.0"
             },
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.8.2",
                 "http-interop/http-factory-tests": "1.1.0",
                 "jshttp/mime-db": "1.54.0.1",
-                "phpunit/phpunit": "^8.5.52 || ^9.6.34"
+                "php-http/psr7-integration-tests": "^1.5.1",
+                "phpunit/phpunit": "^9.6.34"
             },
             "suggest": {
+                "ext-intl": "Convert internationalized hosts with Idna",
                 "laminas/laminas-httphandlerrunner": "Emit PSR-7 responses"
             },
             "type": "library",
@@ -369,7 +368,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/psr7/issues",
-                "source": "https://github.com/guzzle/psr7/tree/2.13.7"
+                "source": "https://github.com/guzzle/psr7/tree/2.13.0"
             },
             "funding": [
                 {
@@ -385,8 +384,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-06T00:13:21+00:00",
-            "published-time": "2026-12-06T00:14:32+00:00"
+            "time": "2026-07-16T22:23:49+00:00"
         },
         {
             "name": "hosteurope/password-generator",
@@ -564,35 +562,34 @@
                 "issues": "https://github.com/Kevinrob/guzzle-cache-middleware/issues",
                 "source": "https://github.com/Kevinrob/guzzle-cache-middleware/tree/master"
             },
-            "time": "2017-08-17T12:23:43+00:00",
-            "published-time": "2017-08-17T12:25:11+00:00"
+            "time": "2017-08-17T12:23:43+00:00"
         },
         {
             "name": "laminas/laminas-httphandlerrunner",
-            "version": "2.1.0",
+            "version": "2.13.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laminas/laminas-httphandlerrunner.git",
-                "reference": "4d337cde83e6b901a4443b0ab5c3b97cbaa46413"
+                "reference": "181eaeeb838ad3d80fbbcfb0657a46bc212bbd4e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laminas/laminas-httphandlerrunner/zipball/4d337cde83e6b901a4443b0ab5c3b97cbaa46413",
-                "reference": "4d337cde83e6b901a4443b0ab5c3b97cbaa46413",
+                "url": "https://api.github.com/repos/laminas/laminas-httphandlerrunner/zipball/181eaeeb838ad3d80fbbcfb0657a46bc212bbd4e",
+                "reference": "181eaeeb838ad3d80fbbcfb0657a46bc212bbd4e",
                 "shasum": ""
             },
             "require": {
-                "php": "^7.3 || ~8.0.0 || ~8.1.0",
-                "psr/http-message": "^1.0",
-                "psr/http-message-implementation": "^1.0",
+                "php": "~8.1.0 || ~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0",
+                "psr/http-message": "^1.0 || ^2.0",
+                "psr/http-message-implementation": "^1.0 || ^2.0",
                 "psr/http-server-handler": "^1.0"
             },
             "require-dev": {
-                "laminas/laminas-coding-standard": "~2.3.0",
-                "laminas/laminas-diactoros": "^2.8.0",
-                "phpunit/phpunit": "^9.5.9",
-                "psalm/plugin-phpunit": "^0.16.1",
-                "vimeo/psalm": "^4.10.0"
+                "laminas/laminas-coding-standard": "~3.1.0",
+                "laminas/laminas-diactoros": "^3.6.0",
+                "phpunit/phpunit": "^10.5.46",
+                "psalm/plugin-phpunit": "^0.19.5",
+                "vimeo/psalm": "^6.10.3"
             },
             "type": "library",
             "extra": {
@@ -632,84 +629,7 @@
                     "type": "community_bridge"
                 }
             ],
-            "time": "2021-09-22T09:27:36+00:00",
-            "published-time": "2021-09-22T09:35:29+00:00"
-        },
-        {
-            "name": "laminas/laminas-xml",
-            "version": "dev-fixup",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/JKingweb/laminas-xml.git",
-                "reference": "3a6903c9f7b61c96355532d90525d04c3a67ba7a"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/JKingweb/laminas-xml/zipball/3a6903c9f7b61c96355532d90525d04c3a67ba7a",
-                "reference": "3a6903c9f7b61c96355532d90525d04c3a67ba7a",
-                "shasum": ""
-            },
-            "require": {
-                "ext-dom": "*",
-                "ext-simplexml": "*",
-                "php": "^7.3 || ~8.0.0 || ~8.1.0"
-            },
-            "conflict": {
-                "zendframework/zendxml": "*"
-            },
-            "require-dev": {
-                "ext-iconv": "*",
-                "laminas/laminas-coding-standard": "~1.0.0",
-                "phpunit/phpunit": "^9.5.8",
-                "squizlabs/php_codesniffer": "3.6.1 as 2.9999999.9999999"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Laminas\\Xml\\": "src/"
-                }
-            },
-            "autoload-dev": {
-                "psr-4": {
-                    "LaminasTest\\Xml\\": "test/"
-                }
-            },
-            "scripts": {
-                "check": [
-                    "@cs-check",
-                    "@test"
-                ],
-                "cs-check": [
-                    "phpcs"
-                ],
-                "cs-fix": [
-                    "phpcbf"
-                ],
-                "test": [
-                    "phpunit --colors=always"
-                ],
-                "test-coverage": [
-                    "phpunit --colors=always --coverage-clover clover.xml"
-                ]
-            },
-            "license": [
-                "BSD-3-Clause"
-            ],
-            "description": "Utility library for XML usage, best practices, and security in PHP",
-            "homepage": "https://laminas.dev",
-            "keywords": [
-                "laminas",
-                "security",
-                "xml"
-            ],
-            "support": {
-                "issues": "https://github.com/laminas/laminas-xml/issues",
-                "source": "https://github.com/laminas/laminas-xml",
-                "rss": "https://github.com/laminas/laminas-xml/releases.atom",
-                "chat": "https://laminas.dev/chat",
-                "forum": "https://discourse.laminas.dev"
-            },
-            "time": "2024-12-16T02:41:12+00:00"
+            "time": "2021-09-22T09:27:36+00:00"
         },
         {
             "name": "mensbeam/html-parser",
@@ -780,8 +700,71 @@
             "support": {
                 "source": "https://github.com/mensbeam/HTML-Parser/tree/1.4.6"
             },
-            "time": "2026-10-13T21:35:15+00:00",
-            "published-time": "2026-10-13T21:52:58+00:00"
+            "time": "2026-10-13T21:35:15+00:00"
+        },
+        {
+            "name": "mensbeam/html-parser",
+            "version": "1.4.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/mensbeam/HTML-Parser.git",
+                "reference": "8de1a97cbc28729434bcc75f772fb5f8e6eaa945"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/mensbeam/HTML-Parser/zipball/8de1a97cbc28729434bcc75f772fb5f8e6eaa945",
+                "reference": "8de1a97cbc28729434bcc75f772fb5f8e6eaa945",
+                "shasum": ""
+            },
+            "require": {
+                "ext-dom": "*",
+                "mensbeam/html-parser": "^1.4",
+                "mensbeam/intl": ">=0.9.4",
+                "mensbeam/mimesniff": ">=0.4",
+                "mensbeam/uri": "^1.0",
+                "php": ">=8.0"
+            },
+            "require-dev": {
+                "phake/phake": "^4.7",
+                "phpunit/phpunit": "^13.3"
+            },
+            "type": "library",
+            "extra": {
+                "bamarni-bin": {
+                    "bin-links": false,
+                    "forward-command": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MensBeam\\HTML\\": [
+                        "lib/"
+                    ]
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "J. King",
+                    "email": "jking@jkingweb.ca",
+                    "homepage": "https://jkingweb.ca/"
+                }
+            ],
+            "description": "An implementation of the HTML Sanitizer API",
+            "keywords": [
+                "HTML5",
+                "WHATWG",
+                "dom",
+                "html",
+                "sanitizer"
+            ],
+            "support": {
+                "source": "https://github.com/mensbeam/HTML-Parser/tree/1.4.3"
+            },
+            "time": "2026-01-19T23:44:48+00:00"
         },
         {
             "name": "mensbeam/intl",
@@ -845,17 +828,155 @@
             "published-time": "2026-01-19T19:58:33+00:00"
         },
         {
-            "name": "mensbeam/mimesniff",
-            "version": "0.3.1",
+            "name": "mensbeam/lax",
+            "version": "dev-master",
             "source": {
                 "type": "git",
-                "url": "https://github.com/mensbeam/mime.git",
-                "reference": "6fd3dc5f83e2440311e67daa8953f8a31705ac71"
+                "url": "https://code.mensbeam.com/MensBeam/lax/",
+                "reference": "3c4239cc1ce55bf370d63d16c1831415b8ba897c"
+            },
+            "require": {
+                "ext-dom": "*",
+                "mensbeam/html-parser": "^1.4",
+                "mensbeam/html-sanitizer": "^1.1",
+                "mensbeam/microformats": "^1.0",
+                "mensbeam/mimesniff": "^0.4",
+                "mensbeam/readability": "^1.0",
+                "mensbeam/uri": "^1.0",
+                "php": ">=8.1",
+                "psr/http-client": "*",
+                "psr/http-client-implementation": "*",
+                "psr/http-factory": "*",
+                "psr/http-factory-implementation": "*",
+                "psr/http-message": "*"
+            },
+            "require-dev": {
+                "bamarni/composer-bin-plugin": "*",
+                "guzzlehttp/guzzle": "^8.3"
+            },
+            "default-branch": true,
+            "type": "library",
+            "extra": {
+                "bamarni-bin": {
+                    "bin-links": true,
+                    "forward-command": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MensBeam\\Lax\\": "lib/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "MensBeam\\Lax\\Test\\": "tests/lib/",
+                    "MensBeam\\Lax\\TestCase\\": "tests/cases/"
+                }
+            },
+            "scripts": {
+                "test": [
+                    "./scripts/test test"
+                ],
+                "test:quick": [
+                    "./scripts/test test:quick"
+                ],
+                "test:full": [
+                    "./scripts/test test:full"
+                ],
+                "coverage": [
+                    "./scripts/test coverage"
+                ],
+                "coverage:full": [
+                    "./scripts/test coverage:full"
+                ]
+            },
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "J. King",
+                    "email": "jking@jkingweb.ca"
+                }
+            ],
+            "description": "A lax newsfeed parser",
+            "time": "2026-12-05T01:04:28+00:00"
+        },
+        {
+            "name": "mensbeam/microformats",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/mensbeam/microformats.git",
+                "reference": "20829bf6893c5d879aca7a08b82bbf5ba7dc5671"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mensbeam/mime/zipball/6fd3dc5f83e2440311e67daa8953f8a31705ac71",
-                "reference": "6fd3dc5f83e2440311e67daa8953f8a31705ac71",
+                "url": "https://api.github.com/repos/mensbeam/microformats/zipball/20829bf6893c5d879aca7a08b82bbf5ba7dc5671",
+                "reference": "20829bf6893c5d879aca7a08b82bbf5ba7dc5671",
+                "shasum": ""
+            },
+            "require": {
+                "ext-dom": "*",
+                "ext-json": "*",
+                "mensbeam/html-parser": "^1.3",
+                "mensbeam/html-urlresolver": "^1.0.1",
+                "mensbeam/mimesniff": ">=0.3",
+                "mensbeam/uri": "^1.0",
+                "php": ">=7.3"
+            },
+            "require-dev": {
+                "bamarni/composer-bin-plugin": "*"
+            },
+            "type": "library",
+            "extra": {
+                "bamarni-bin": {
+                    "bin-links": false,
+                    "forward-command": true
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "MensBeam\\": "lib/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "J. King",
+                    "email": "jking@jkingweb.ca",
+                    "homepage": "https://jkingweb.ca/"
+                }
+            ],
+            "description": "A microformats parser",
+            "keywords": [
+                "html",
+                "indieweb",
+                "mf2",
+                "microformats",
+                "parser"
+            ],
+            "support": {
+                "issues": "https://github.com/mensbeam/microformats/issues",
+                "source": "https://github.com/mensbeam/microformats/tree/1.0.0"
+            },
+            "time": "2026-10-25T21:11:42+00:00"
+        },
+        {
+            "name": "mensbeam/mimesniff",
+            "version": "0.3.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/mensbeam/mime.git",
+                "reference": "13f4eddf1ed7db6438ab4f945021a0c90b2d8052"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/mensbeam/mime/zipball/13f4eddf1ed7db6438ab4f945021a0c90b2d8052",
+                "reference": "13f4eddf1ed7db6438ab4f945021a0c90b2d8052",
                 "shasum": ""
             },
             "require": {
@@ -891,10 +1012,9 @@
             ],
             "support": {
                 "issues": "https://github.com/mensbeam/mime/issues",
-                "source": "https://github.com/mensbeam/mime/tree/0.3.1"
+                "source": "https://github.com/mensbeam/mime/tree/0.3.0"
             },
-            "time": "2026-08-20T11:37:35+00:00",
-            "published-time": "2026-08-20T11:38:33+00:00"
+            "time": "2025-03-07T15:14:03+00:00"
         },
         {
             "name": "mensbeam/uri",
@@ -965,71 +1085,6 @@
             },
             "time": "2026-07-07T12:00:15+00:00",
             "published-time": "2026-07-07T16:45:28+00:00"
-        },
-        {
-            "name": "nicolus/picofeed",
-            "version": "dev-arsse",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/JKingweb/picoFeed-1.git",
-                "reference": "4865640d0985a2d6970b0161072d508ef23ab7cb"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/JKingweb/picoFeed-1/zipball/4865640d0985a2d6970b0161072d508ef23ab7cb",
-                "reference": "4865640d0985a2d6970b0161072d508ef23ab7cb",
-                "shasum": ""
-            },
-            "require": {
-                "ext-dom": "*",
-                "ext-iconv": "*",
-                "ext-libxml": "*",
-                "ext-simplexml": "*",
-                "ext-xml": "*",
-                "guzzlehttp/guzzle": "^6.0|^7.0",
-                "kevinrob/guzzle-cache-middleware": "^2.1",
-                "laminas/laminas-xml": "^1.0",
-                "mensbeam/html-parser": "^1.4",
-                "php": ">=7.1",
-                "psr/log": "^1.0"
-            },
-            "require-dev": {
-                "blastcloud/guzzler": "^1.5",
-                "monolog/monolog": "^1.23",
-                "php-coveralls/php-coveralls": "^2.1",
-                "phpdocumentor/reflection-docblock": "2.0.4",
-                "phpunit/phpunit": "^7.0.0"
-            },
-            "suggest": {
-                "ext-curl": "PicoFeed will use cURL if present",
-                "monolog/monolog": "You can set a monolog Logger to get debug information from PicoFeed"
-            },
-            "bin": [
-                "picofeed"
-            ],
-            "type": "library",
-            "autoload": {
-                "psr-0": {
-                    "PicoFeed": "lib/"
-                }
-            },
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Frédéric Guillot"
-                },
-                {
-                    "name": "Nicolas Bailly"
-                }
-            ],
-            "description": "RSS/Atom parsing library",
-            "homepage": "https://github.com/nicolus/picoFeed",
-            "support": {
-                "source": "https://github.com/JKingweb/picoFeed-1/tree/arsse"
-            },
-            "time": "2026-07-28T17:06:41+00:00"
         },
         {
             "name": "psr/http-client",
@@ -1142,16 +1197,16 @@
         },
         {
             "name": "psr/http-message",
-            "version": "1.1",
+            "version": "2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-fig/http-message.git",
-                "reference": "cb6ce4845ce34a8ad9e68117c10ee90a29919eba"
+                "reference": "402d35bcb92c70c026d1a6a9883f06b2ead23d71"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-fig/http-message/zipball/cb6ce4845ce34a8ad9e68117c10ee90a29919eba",
-                "reference": "cb6ce4845ce34a8ad9e68117c10ee90a29919eba",
+                "url": "https://api.github.com/repos/php-fig/http-message/zipball/402d35bcb92c70c026d1a6a9883f06b2ead23d71",
+                "reference": "402d35bcb92c70c026d1a6a9883f06b2ead23d71",
                 "shasum": ""
             },
             "require": {
@@ -1160,7 +1215,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-master": "1.1.x-dev"
+                    "dev-master": "2.0.x-dev"
                 }
             },
             "autoload": {
@@ -1175,7 +1230,7 @@
             "authors": [
                 {
                     "name": "PHP-FIG",
-                    "homepage": "http://www.php-fig.org/"
+                    "homepage": "https://www.php-fig.org/"
                 }
             ],
             "description": "Common interface for HTTP messages",
@@ -1189,10 +1244,9 @@
                 "response"
             ],
             "support": {
-                "source": "https://github.com/php-fig/http-message/tree/1.1"
+                "source": "https://github.com/php-fig/http-message/tree/2.0"
             },
-            "time": "2023-04-04T09:50:52+00:00",
-            "published-time": "2023-04-04T09:52:19+00:00"
+            "time": "2023-04-04T09:50:52+00:00"
         },
         {
             "name": "psr/http-server-handler",
@@ -1299,8 +1353,7 @@
             "support": {
                 "source": "https://github.com/php-fig/log/tree/1.1.4"
             },
-            "time": "2021-05-03T11:20:27+00:00",
-            "published-time": "2021-05-03T11:22:56+00:00"
+            "time": "2021-05-03T11:20:27+00:00"
         },
         {
             "name": "ralouphie/getallheaders",
@@ -1344,25 +1397,24 @@
                 "issues": "https://github.com/ralouphie/getallheaders/issues",
                 "source": "https://github.com/ralouphie/getallheaders/tree/develop"
             },
-            "time": "2019-03-08T08:55:37+00:00",
-            "published-time": "2019-03-08T09:01:32+00:00"
+            "time": "2019-03-08T08:55:37+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
-            "version": "v2.5.4",
+            "version": "v3.8.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/symfony/deprecation-contracts.git",
-                "reference": "605389f2a7e5625f273b53960dc46aeaf9c62918"
+                "reference": "feb1edf4e546af3b85c5caebe8359a20db230ca3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/deprecation-contracts/zipball/605389f2a7e5625f273b53960dc46aeaf9c62918",
-                "reference": "605389f2a7e5625f273b53960dc46aeaf9c62918",
+                "url": "https://api.github.com/repos/symfony/deprecation-contracts/zipball/feb1edf4e546af3b85c5caebe8359a20db230ca3",
+                "reference": "feb1edf4e546af3b85c5caebe8359a20db230ca3",
                 "shasum": ""
             },
             "require": {
-                "php": ">=7.1"
+                "php": ">=8.1"
             },
             "type": "library",
             "extra": {
@@ -1371,7 +1423,7 @@
                     "name": "symfony/contracts"
                 },
                 "branch-alias": {
-                    "dev-main": "2.5-dev"
+                    "dev-main": "3.8-dev"
                 }
             },
             "autoload": {
@@ -1396,7 +1448,7 @@
             "description": "A generic function and convention to trigger deprecation notices",
             "homepage": "https://symfony.com",
             "support": {
-                "source": "https://github.com/symfony/deprecation-contracts/tree/v2.5.4"
+                "source": "https://github.com/symfony/deprecation-contracts/tree/v3.8.1"
             },
             "funding": [
                 {
@@ -1408,12 +1460,15 @@
                     "type": "github"
                 },
                 {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
                     "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
                     "type": "tidelift"
                 }
             ],
-            "time": "2024-09-25T14:11:13+00:00",
-            "published-time": "2024-11-27T12:25:26+00:00"
+            "time": "2024-09-25T14:11:13+00:00"
         },
         {
             "name": "symfony/polyfill-intl-idn",
@@ -1500,8 +1555,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-23T14:40:04+00:00",
-            "published-time": "2026-09-30T10:23:39+00:00"
+            "time": "2026-05-25T15:22:23+00:00"
         },
         {
             "name": "symfony/polyfill-intl-normalizer",
@@ -1586,8 +1640,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-23T22:02:09+00:00",
-            "published-time": "2026-09-30T10:23:47+00:00"
+            "time": "2026-05-25T13:48:31+00:00"
         },
         {
             "name": "symfony/polyfill-php80",
@@ -1671,8 +1724,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-09-25T15:50:05+00:00",
-            "published-time": "2026-09-30T10:23:35+00:00"
+            "time": "2026-04-10T16:19:22+00:00"
         }
     ],
     "packages-dev": [
@@ -1808,8 +1860,7 @@
                     "type": "ko_fi"
                 }
             ],
-            "time": "2026-11-17T16:10:12+00:00",
-            "published-time": "2026-11-17T16:12:15+00:00"
+            "time": "2026-02-20T18:53:16+00:00"
         }
     ],
     "aliases": [
@@ -1820,15 +1871,15 @@
             "alias_normalized": "1.4.0.0"
         }
     ],
+    "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "laminas/laminas-xml": 20,
-        "nicolus/picofeed": 20
+        "mensbeam/lax": 20
     },
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=7.3",
+        "php": ">=8.1",
         "ext-intl": "*",
         "ext-json": "*",
         "ext-hash": "*",
@@ -1837,8 +1888,8 @@
     },
     "platform-dev": {},
     "platform-overrides": {
-        "php": "7.3.33",
-        "ext-sockets": "7.3.33"
+        "php": "8.1.33",
+        "ext-sockets": "8.1.33"
     },
     "plugin-api-version": "2.11.0"
 }
