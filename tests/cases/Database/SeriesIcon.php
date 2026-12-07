@@ -24,12 +24,12 @@ trait SeriesIcon {
                 ],
             ],
             'arsse_icons' => [
-                'columns' => ["id", "url", "type", "data"],
+                'columns' => ["id", "url", "type", "modified", "etag", "next_fetch", "data"],
                 'rows'    => [
-                    [1,'http://localhost:50034/Icon/PNG','image/png',base64_decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAZdEVYdFNvZnR3YXJlAHBhaW50Lm5ldCA0LjAuMjHxIGmVAAAADUlEQVQYV2NgYGBgAAAABQABijPjAAAAAABJRU5ErkJggg==")],
-                    [2,'http://localhost:50034/Icon/GIF','image/gif',base64_decode("R0lGODlhAQABAIABAAAAAP///yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==")],
-                    [3,'http://localhost:50034/Icon/SVG1','image/svg+xml','<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect fill="#fff" height="600" width="900"/><circle fill="#bc002d" cx="450" cy="300" r="180"/></svg>'],
-                    [4,'http://localhost:50034/Icon/SVG2','image/svg+xml','<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#ED2939"/><rect width="600" height="600" fill="#fff"/><rect width="300" height="600" fill="#002395"/></svg>'],
+                    [1,'http://localhost:50034/Icon/PNG',  'image/png',     null,                  "",    null,                  base64_decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAZdEVYdFNvZnR3YXJlAHBhaW50Lm5ldCA0LjAuMjHxIGmVAAAADUlEQVQYV2NgYGBgAAAABQABijPjAAAAAABJRU5ErkJggg==")],
+                    [2,'http://localhost:50034/Icon/GIF',  'image/gif',     "2020-05-10 11:22:33", "ook", "2027-01-10 11:22:33", base64_decode("R0lGODlhAQABAIABAAAAAP///yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==")],
+                    [3,'http://localhost:50034/Icon/SVG1', 'image/svg+xml', "2020-05-11 11:22:33", "eek", "2027-01-10 11:22:33", '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect fill="#fff" height="600" width="900"/><circle fill="#bc002d" cx="450" cy="300" r="180"/></svg>'],
+                    [4,'http://localhost:50034/Icon/SVG2', 'image/svg+xml', "2020-05-12 11:22:33", "ack", "2027-01-10 11:22:33", '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600"><rect width="900" height="600" fill="#ED2939"/><rect width="600" height="600" fill="#fff"/><rect width="300" height="600" fill="#002395"/></svg>'],
                 ],
             ],
             'arsse_subscriptions' => [
@@ -65,12 +65,12 @@ trait SeriesIcon {
     }
 
     public function testGetThePropertiesOfAnIcon(): void {
-        $exp = ['id' => 2,'url' => 'http://localhost:50034/Icon/GIF', 'type' => 'image/gif', 'data' => base64_decode("R0lGODlhAQABAIABAAAAAP///yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==")];
+        $exp = ['id' => 2,'url' => 'http://localhost:50034/Icon/GIF', 'type' => 'image/gif',  'modified' => "2020-05-10 11:22:33", 'etag' => "ook", 'next_fetch' => "2027-01-10 11:22:33", 'data' => base64_decode("R0lGODlhAQABAIABAAAAAP///yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==")];
         $this->assertEquals($exp, Arsse::$db->iconPropertiesGet("john.doe@example.com", 2));
     }
 
     public function testGetThePropertiesOfAnArbitraryIcon(): void {
-        $exp = ['id' => 2,'url' => 'http://localhost:50034/Icon/GIF', 'type' => 'image/gif', 'data' => base64_decode("R0lGODlhAQABAIABAAAAAP///yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==")];
+        $exp = ['id' => 2,'url' => 'http://localhost:50034/Icon/GIF', 'type' => 'image/gif', 'modified' => "2020-05-10 11:22:33", 'etag' => "ook", 'next_fetch' => "2027-01-10 11:22:33", 'data' => base64_decode("R0lGODlhAQABAIABAAAAAP///yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==")];
         $this->assertEquals($exp, Arsse::$db->iconPropertiesGet(null, 2));
     }
 

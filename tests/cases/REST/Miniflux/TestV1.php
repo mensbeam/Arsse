@@ -820,12 +820,12 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     #[DataProvider("provideIcons")]
     public function testGetTheIconOfASubscription($out, ResponseInterface $exp): void {
         if ($out instanceof \Exception) {
-            \Phake::when(Arsse::$db)->subscriptionIcon(\Phake::anyParameters())->thenThrow($out);
+            \Phake::when(Arsse::$db)->iconPropertiesGet(\Phake::anyParameters())->thenThrow($out);
         } else {
-            \Phake::when(Arsse::$db)->subscriptionIcon(\Phake::anyParameters())->thenReturn(self::v($out));
+            \Phake::when(Arsse::$db)->iconPropertiesGet(\Phake::anyParameters())->thenReturn(self::v($out));
         }
         $this->assertMessage($exp, $this->req("GET", "/feeds/2112/icon"));
-        \Phake::verify(Arsse::$db)->subscriptionIcon(Arsse::$user->id, 2112);
+        \Phake::verify(Arsse::$db)->iconPropertiesGet(Arsse::$user->id, 2112, true);
     }
 
     public static function provideIcons(): iterable {

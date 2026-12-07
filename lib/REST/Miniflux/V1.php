@@ -1236,7 +1236,7 @@ class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
 
     protected function getFeedIcon(array $path): ResponseInterface {
         try {
-            $icon = Arsse::$db->subscriptionIcon(Arsse::$user->id, (int) $path[1]);
+            $icon = Arsse::$db->iconPropertiesGet(Arsse::$user->id, (int) $path[1], true);
         } catch (ExceptionInput $e) {
             return self::respError("404", 404);
         }

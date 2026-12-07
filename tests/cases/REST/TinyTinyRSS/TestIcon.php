@@ -46,11 +46,11 @@ class TestIcon extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     public function testRetrieveFavion(): void {
-        \Phake::when(Arsse::$db)->subscriptionIcon(\Phake::anyParameters())->thenReturn(['url' => null]);
-        \Phake::when(Arsse::$db)->subscriptionIcon($this->anything(), 1123, false)->thenThrow(new ExceptionInput("subjectMissing"));
-        \Phake::when(Arsse::$db)->subscriptionIcon($this->anything(), 42, false)->thenReturn(['url' => "http://example.com/favicon.ico"]);
-        \Phake::when(Arsse::$db)->subscriptionIcon($this->anything(), 2112, false)->thenReturn(['url' => "http://example.net/logo.png"]);
-        \Phake::when(Arsse::$db)->subscriptionIcon($this->anything(), 1337, false)->thenReturn(['url' => "http://example.org/icon.gif\r\nLocation: http://bad.example.com/"]);
+        \Phake::when(Arsse::$db)->iconPropertiesGet(\Phake::anyParameters())->thenReturn(['url' => null]);
+        \Phake::when(Arsse::$db)->iconPropertiesGet($this->anything(), 1123, true, false)->thenThrow(new ExceptionInput("subjectMissing"));
+        \Phake::when(Arsse::$db)->iconPropertiesGet($this->anything(), 42, true, false)->thenReturn(['url' => "http://example.com/favicon.ico"]);
+        \Phake::when(Arsse::$db)->iconPropertiesGet($this->anything(), 2112, true, false)->thenReturn(['url' => "http://example.net/logo.png"]);
+        \Phake::when(Arsse::$db)->iconPropertiesGet($this->anything(), 1337, true, false)->thenReturn(['url' => "http://example.org/icon.gif\r\nLocation: http://bad.example.com/"]);
         // these requests should succeed
         $exp = HTTP::respEmpty(301, ['Location' => "http://example.com/favicon.ico"]);
         $this->assertMessage($exp, $this->req("42.ico"));
@@ -72,13 +72,13 @@ class TestIcon extends \JKingWeb\Arsse\Test\AbstractTest {
 
     public function testRetrieveFavionWithHttpAuthentication(): void {
         $url = ['url' => "http://example.org/icon.gif\r\nLocation: http://bad.example.com/"];
-        \Phake::when(Arsse::$db)->subscriptionIcon(\Phake::anyParameters())->thenReturn(['url' => null]);
-        \Phake::when(Arsse::$db)->subscriptionIcon($this->user, 42, false)->thenReturn($url);
-        \Phake::when(Arsse::$db)->subscriptionIcon("jane.doe", 2112, false)->thenReturn($url);
-        \Phake::when(Arsse::$db)->subscriptionIcon($this->user, 1337, false)->thenReturn($url);
-        \Phake::when(Arsse::$db)->subscriptionIcon(null, 42, false)->thenReturn($url);
-        \Phake::when(Arsse::$db)->subscriptionIcon(null, 2112, false)->thenReturn($url);
-        \Phake::when(Arsse::$db)->subscriptionIcon(null, 1337, false)->thenReturn($url);
+        \Phake::when(Arsse::$db)->iconPropertiesGet(\Phake::anyParameters())->thenReturn(['url' => null]);
+        \Phake::when(Arsse::$db)->iconPropertiesGet($this->user, 42, true, false)->thenReturn($url);
+        \Phake::when(Arsse::$db)->iconPropertiesGet("jane.doe", 2112, true, false)->thenReturn($url);
+        \Phake::when(Arsse::$db)->iconPropertiesGet($this->user, 1337, true, false)->thenReturn($url);
+        \Phake::when(Arsse::$db)->iconPropertiesGet(null, 42, true, false)->thenReturn($url);
+        \Phake::when(Arsse::$db)->iconPropertiesGet(null, 2112, true, false)->thenReturn($url);
+        \Phake::when(Arsse::$db)->iconPropertiesGet(null, 1337, true, false)->thenReturn($url);
         // these requests should succeed
         $exp = HTTP::respEmpty(301, ['Location' => "http://example.org/icon.gif"]);
         $this->assertMessage($exp, $this->req("42.ico"));

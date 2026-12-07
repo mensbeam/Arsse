@@ -29,7 +29,7 @@ class Icon extends \JKingWeb\Arsse\REST\AbstractHandler {
             return HTTP::respEmpty(404);
         }
         try {
-            $url = Arsse::$db->subscriptionIcon(Arsse::$user->id ?? null, (int) $match[1], false)['url'] ?? null;
+            $url = Arsse::$db->iconPropertiesGet(Arsse::$user->id ?? null, (int) $match[1], true, false)['url'] ?? null;
             if (!$url) {
                 return HTTP::respEmpty(404);
             }

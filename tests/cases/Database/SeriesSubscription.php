@@ -558,34 +558,39 @@ trait SeriesSubscription {
 
     public function testRetrieveTheFaviconOfASubscription(): void {
         $exp = "http://example.com/favicon.ico";
-        $this->assertSame($exp, Arsse::$db->subscriptionIcon(null, 1)['url']);
-        $this->assertSame($exp, Arsse::$db->subscriptionIcon(null, 2)['url']);
-        $this->assertSame(null, Arsse::$db->subscriptionIcon(null, 6));
+        $this->assertSame($exp, Arsse::$db->iconPropertiesGet(null, 1, true)['url']);
+        $this->assertSame($exp, Arsse::$db->iconPropertiesGet(null, 2, true)['url']);
+        $this->assertSame(null, Arsse::$db->iconPropertiesGet(null, 6, true));
     }
 
     public function testRetrieveTheFaviconOfAMissingSubscription(): void {
         $this->assertException("subjectMissing", "Db", "ExceptionInput");
-        Arsse::$db->subscriptionIcon(null, -2112);
+        Arsse::$db->iconPropertiesGet(null, 9999, true);
+    }
+
+    public function testRetrieveTheFaviconOfAnInvalidSubscription(): void {
+        $this->assertException("typeViolation", "Db", "ExceptionInput");
+        Arsse::$db->iconPropertiesGet(null, -2112, true);
     }
 
     public function testRetrieveTheFaviconOfADeletedSubscription(): void {
         $this->assertException("subjectMissing", "Db", "ExceptionInput");
-        Arsse::$db->subscriptionIcon(null, 7);
+        Arsse::$db->iconPropertiesGet(null, 7, true);
     }
 
     public function testRetrieveTheFaviconOfASubscriptionWithUser(): void {
         $exp = "http://example.com/favicon.ico";
         $user = "john.doe@example.com";
-        $this->assertSame($exp, Arsse::$db->subscriptionIcon($user, 1)['url']);
-        $this->assertSame(null, Arsse::$db->subscriptionIcon($user, 6));
+        $this->assertSame($exp, Arsse::$db->iconPropertiesGet($user, 1, true)['url']);
+        $this->assertSame(null, Arsse::$db->iconPropertiesGet($user, 6, true));
         $user = "jane.doe@example.com";
-        $this->assertSame($exp, Arsse::$db->subscriptionIcon($user, 2)['url']);
+        $this->assertSame($exp, Arsse::$db->iconPropertiesGet($user, 2, true)['url']);
     }
 
     public function testRetrieveTheFaviconOfASubscriptionOfTheWrongUser(): void {
         $user = "john.doe@example.com";
         $this->assertException("subjectMissing", "Db", "ExceptionInput");
-        Arsse::$db->subscriptionIcon($user, 2);
+        Arsse::$db->iconPropertiesGet($user, 2, true);
     }
 
     public function testListTheTagsOfASubscription(): void {

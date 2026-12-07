@@ -1179,38 +1179,6 @@ class Database {
         return $out ? array_column($out, $field) : [];
     }
 
-    /** Retrieves detailed information about the icon for a subscription.
-     *
-     * The returned information is:
-     *
-     * - "id": The umeric identifier of the icon (not the subscription)
-     * - "url": The URL of the icon
-     * - "type": The Content-Type of the icon e.g. "image/png"
-     * - "data": The icon itself, as a binary sring; if $withData is false this will be null
-     *
-     * If the subscription has no icon null is returned instead of an array
-     *
-     * @param string|null $user The user who owns the subscription being queried; using null here is supported for TT-RSS and SHOULD NOT be used elsewhere as it leaks information
-     * @param int $subscription The numeric identifier of the subscription
-     * @param bool $includeData Whether to include the binary data of the icon itself in the result
-     */
-    public function subscriptionIcon(?string $user, int $id, bool $includeData = true): ?array {
-        $data = $includeData ? "i.data" : "null as data";
-        $q = new Query("SELECT i.id, i.url, i.type, $data from arsse_subscriptions as s left join arsse_icons as i on s.icon = i.id");
-        $q->setWhere("s.id = ?", "int", $id);
-        $q->setWhere("s.deleted = 0");
-        if (isset($user)) {
-            $q->setWhere("s.owner = ?", "str", $user);
-        }
-        $out = $this->db->prepare($q->getQuery(), $q->getTypes())->run($q->getValues())->getRow();
-        if (!$out) {
-            throw new Db\ExceptionInput("subjectMissing", ["action" => __FUNCTION__, "field" => "subscription", 'id' => $id]);
-        } elseif (!$out['id']) {
-            return null;
-        }
-        return $out;
-    }
-
     /** Returns the time at which any of a user's subscriptions (or a specific subscription) was last refreshed, as a DateTimeImmutable object */
     public function subscriptionRefreshed(string $user, ?int $id = null): ?\DateTimeImmutable {
         $q = new Query("SELECT max(updated) from arsse_subscriptions");
@@ -1542,31 +1510,54 @@ class Database {
         return $this->db->prepare("SELECT distinct i.id, i.url, i.type, i.data from arsse_icons as i join arsse_subscriptions as s on s.icon = i.id where s.owner = ? and s.deleted = 0", "str")->run($user);
     }
 
-    /** Retrieve data on a single icon, but its ID
+    /** Retrieves detailed information about an icon, based on either its ID or that of a subscription
      *
-     * The returned information for the icon is identical to `iconList` above
+     * The returned information is:
      *
-     * @param ?string $user The user whose subscription icon is to be retrieved, which may be omitted when necessary
-     * @param int $id The numeric identifier of the icon
+     * - "id": The umeric identifier of the icon (not the subscription)
+     * - "url": The URL of the icon
+     * - "type": The Content-Type of the icon e.g. "image/png"
+     * - "modified": The Last-Modified date of the icon
+     * - "etag": The HTTP ETag of the icon
+     * - "next_fetch": The date and time at which the icon should be considered stale
+     * - "data": The icon itself, as a binary sring; if $withData is false this will be null
+     *
+     * If an icon is retrieved by subscription but the subscription has no icon, null is returned instead of an array
+     *
+     * @param string|null $user The user who owns the subscription being queried; using null here is supported for TT-RSS and SHOULD NOT be used elsewhere as it leaks information
+     * @param int $id The numeric identifier of the subscription
+     * @param bool $bySubscription Whether to retrieve the icon based on a subscription ID rather than icon
+     * @param bool $includeData Whether to include the binary data of the icon itself in the result
      */
-    public function iconPropertiesGet(?string $user, int $id): array {
+    public function iconPropertiesGet(?string $user, int $id, bool $bySubscription = false, bool $includeData = true): ?array {
+        $field = $bySubscription ? "subscription" : "icon";
+        $tableDef = $bySubscription ? "arsse_subscriptions as s left join arsse_icons as i on s.icon = i.id" : "arsse_icons as i join arsse_subscriptions as s on s.icon = i.id";
+        $alias = $bySubscription ? "s" : "i";
+        $data = $includeData ? "i.data" : "null as data";
         if (!V::id($id)) {
-            throw new Db\ExceptionInput("typeViolation", ["action" => __FUNCTION__, "field" => "icon", 'type' => "int > 0"]);
+            throw new Db\ExceptionInput("typeViolation", ["action" => __FUNCTION__, "field" => $field, 'type' => "int > 0"]);
         }
         $out = $this->db->prepare(
             "SELECT distinct
-                i.id, i.url, i.type, i.data
-            from arsse_icons as i
-            join arsse_subscriptions as s on s.icon = i.id
+                i.id,
+                i.url,
+                i.type,
+                i.modified,
+                i.etag,
+                i.next_fetch,
+                $data
+            from $tableDef
             where
                 s.owner = coalesce(?, s.owner)
                 and s.deleted = 0
-                and i.id = ?",
+                and $alias.id = ?",
             "str",
             "int"
         )->run($user, $id)->getRow();
         if (!$out) {
-            throw new Db\ExceptionInput("subjectMissing", ["action" => __FUNCTION__, "field" => "icon", 'id' => $id]);
+            throw new Db\ExceptionInput("subjectMissing", ["action" => __FUNCTION__, "field" => $field, 'id' => $id]);
+        } elseif (!$out['id']) {
+            return null;
         }
         return $out;
     }
