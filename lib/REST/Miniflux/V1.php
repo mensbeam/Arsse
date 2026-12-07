@@ -1584,13 +1584,12 @@ class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
     protected function getIcon(array $path): ResponseInterface {
         try {
             $icon = Arsse::$db->iconPropertiesGet(Arsse::$user->id, (int) $path[1]);
-        } finally {
-            // Missing icon data is not likely, but may occur for installations
-            //  of The Arsse which happen to upgrade directly from 0.7.1
-            //   or earlier and immediately use Miniflux
-            if (!isset($icon) || !$icon['data']) {
-                return self::respError("404", 404);
-            }
+        } catch (ExceptionInput $e) {}
+        // Missing icon data is not likely, but may occur for installations
+        //  of The Arsse which happen to upgrade directly from 0.7.1
+        //   or earlier and immediately use Miniflux
+        if (!isset($icon) || !$icon['data']) {
+            return self::respError("404", 404);
         }
         return HTTP::respJson($this->transformIcon($icon));
     }
@@ -1607,12 +1606,11 @@ class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
         $c = (new Context)->article((int) $path[1]);
         try {
             $entry = Arsse::$db->articleList(Arsse::$user->id, $c, ["id", "media_url", "media_type"])->getRow();
-        } finally {
-            // Return 404 if either the article with the ID doesn't exist, or
-            //   the article has no enclosure
-            if (!isset($entry) || !$entry['media_url']) {
-                return self::respError("404", 404);
-            }
+        } catch (ExceptionInput $e) {}
+        // Return 404 if either the article with the ID doesn't exist, or
+        //   the article has no enclosure
+        if (!isset($entry) || !$entry['media_url']) {
+            return self::respError("404", 404);
         }
         $meta = $this->userMeta(Arsse::$user->id);
         return HTTP::respJson($this->transformEnclosure($entry, $meta['num']));

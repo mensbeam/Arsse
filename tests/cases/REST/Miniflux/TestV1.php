@@ -276,7 +276,8 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     public function testRejectMalformedData(): void {
-        $exp = V1::respError(["InvalidBodyJSON", "Syntax error"], 400);
+        $msg = (\PHP_VERSION_ID >= 80600) ? "Syntax error near location 1:2" : "Syntax error";
+        $exp = V1::respError(["InvalidBodyJSON", $msg], 400);
         $this->assertMessage($exp, $this->req("POST", "/discover", "{"));
     }
 
