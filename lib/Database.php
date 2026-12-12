@@ -250,7 +250,7 @@ class Database {
     }
 
     /** Sets the given key in the metadata table to the given value. If the key already exists it is silently overwritten */
-    public function metaSet(string $key, $value, string $type = "str"): bool {
+    public function metaSet(string $key, mixed $value, string $type = "str"): bool {
         $out = $this->db->prepare("UPDATE arsse_meta set value = ? where \"key\" = ?", $type, "str")->run($value, $key)->changes();
         if (!$out) {
             $out = $this->db->prepare("INSERT INTO arsse_meta(\"key\",value) values(?,?)", "str", $type)->run($key, $value)->changes();
@@ -280,7 +280,7 @@ class Database {
     /** Adds a user to the database
      *
      * @param string $user The user to add
-     * @param string|null $passwordThe user's password in cleartext. It will be stored hashed. If null is provided the user will not be able to log in
+     * @param string|null $password The user's password in cleartext. It will be stored hashed. If null is provided the user will not be able to log in
      */
     public function userAdd(string $user, ?string $password): bool {
         if ($this->userExists($user)) {
@@ -553,7 +553,7 @@ class Database {
      * - "children": The number of child folders contained in the given folder
      * - "feeds":    The number of newsfeed subscriptions contained in the given folder, not including subscriptions in descendent folders
      *
-     * @param string $uer The user whose folders are to be listed
+     * @param string $user The user whose folders are to be listed
      * @param integer|null $parent Restricts the list to the descendents of the specified folder identifier
      * @param boolean $recursive Whether to list all descendents (true) or only direct children (false)
      */
@@ -606,7 +606,7 @@ class Database {
     }
 
     /** Returns the identifier, name, and parent of the given folder as an associative array */
-    public function folderPropertiesGet(string $user, $id): array {
+    public function folderPropertiesGet(string $user, mixed $id): array {
         if (!V::id($id)) {
             throw new Db\ExceptionInput("typeViolation", ["action" => __FUNCTION__, "field" => "folder", 'type' => "int > 0"]);
         }
@@ -1021,7 +1021,7 @@ class Database {
      * newsfeed will restore everything as long as the retention period had not
      * already expired.
      */
-    public function subscriptionRemove(string $user, $id): bool {
+    public function subscriptionRemove(string $user, mixed $id): bool {
         if (!V::id($id)) {
             throw new Db\ExceptionInput("typeViolation", ["action" => __FUNCTION__, "field" => "feed", 'type' => "int > 0"]);
         }
@@ -1033,7 +1033,7 @@ class Database {
     }
 
     /** Retrieves data about a particular subscription, as an associative array; see subscriptionList for details */
-    public function subscriptionPropertiesGet(string $user, $id): array {
+    public function subscriptionPropertiesGet(string $user, mixed $id): array {
         if (!V::id($id)) {
             throw new Db\ExceptionInput("typeViolation", ["action" => __FUNCTION__, "field" => "feed", 'type' => "int > 0"]);
         }
@@ -1064,7 +1064,7 @@ class Database {
      * @param string $user The user whose subscription is to be modified
      * @param integer $id the numeric identifier of the subscription to modfify
      * @param array $data An associative array of properties to modify; any keys not specified will be left unchanged
-     * @param boolean $deleted Whether to process the operation when the subscription is soft-deleted. This is required to be true when subscriptions are reserved but not yet fetched
+     * @param boolean $acceptDeleted Whether to process the operation when the subscription is soft-deleted. This is required to be true when subscriptions are reserved but not yet fetched
      */
     public function subscriptionPropertiesSet(string $user, $id, array $data, bool $acceptDeleted = false): bool {
         $tr = $this->db->begin();
@@ -2150,7 +2150,7 @@ class Database {
     }
 
     /** Returns the author-supplied categories associated with an article */
-    public function articleCategoriesGet(string $user, $id): array {
+    public function articleCategoriesGet(string $user, mixed $id): array {
         $id = $this->articleValidateId($user, $id)['article'];
         $out = $this->db->prepare("SELECT name from arsse_categories where article = ? order by name", "int")->run($id)->getAll();
         if (!$out) {
@@ -2282,7 +2282,7 @@ class Database {
     public function labelAdd(string $user, array $data): int {
         // validate the label name
         $name = array_key_exists("name", $data) ? $data['name'] : "";
-        $this->labelValidateName($name, true);
+        $this->labelValidateName($name);
         // perform the insert
         return $this->db->prepare("INSERT INTO arsse_labels(owner,name) values(?,?)", "str", "str")->run($user, $name)->lastId();
     }
@@ -2592,7 +2592,7 @@ class Database {
     }
 
     /** Ensures a prospective label name is syntactically valid and raises an exception otherwise */
-    protected function labelValidateName($name): bool {
+    protected function labelValidateName(mixed $name): bool {
         $info = V::str($name);
         if ($info & (V::NULL | V::EMPTY)) {
             throw new Db\ExceptionInput("missing", ["action" => $this->caller(), "field" => "name"]);
@@ -2615,7 +2615,7 @@ class Database {
     public function tagAdd(string $user, array $data): int {
         // validate the tag name
         $name = array_key_exists("name", $data) ? $data['name'] : "";
-        $this->tagValidateName($name, true);
+        $this->tagValidateName($name);
         // perform the insert
         return $this->db->prepare("INSERT INTO arsse_tags(owner,name) values(?,?)", "str", "str")->run($user, $name)->lastId();
     }
@@ -2889,7 +2889,7 @@ class Database {
     }
 
     /** Ensures a prospective tag name is syntactically valid and raises an exception otherwise */
-    protected function tagValidateName($name): bool {
+    protected function tagValidateName(mixed $name): bool {
         $info = V::str($name);
         if ($info & (V::NULL | V::EMPTY)) {
             throw new Db\ExceptionInput("missing", ["action" => $this->caller(), "field" => "name"]);
