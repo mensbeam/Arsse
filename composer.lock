@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ee10402988ed10d1c5c96d1360e47971",
+    "content-hash": "7f9c3c874870695feec96fcdfcd325b8",
     "packages": [
         {
             "name": "docopt/docopt",
@@ -56,23 +56,23 @@
         },
         {
             "name": "guzzlehttp/guzzle",
-            "version": "7.15.3",
+            "version": "8.8.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/guzzle.git",
-                "reference": "ae311b8f045ea93ce7b1c9cdb7cec06c53f944bc"
+                "reference": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/ae311b8f045ea93ce7b1c9cdb7cec06c53f944bc",
-                "reference": "ae311b8f045ea93ce7b1c9cdb7cec06c53f944bc",
+                "url": "https://api.github.com/repos/guzzle/guzzle/zipball/fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
+                "reference": "fbc5dc33a2e3acbac915b72caa9a61340c4103e4",
                 "shasum": ""
             },
             "require": {
                 "ext-json": "*",
-                "guzzlehttp/promises": "^2.5.2",
-                "guzzlehttp/psr7": "^2.13",
-                "php": "^7.2.5 || ^8.0",
+                "guzzlehttp/promises": "^3.2",
+                "guzzlehttp/psr7": "^3.6.2",
+                "php": "^7.4 || ^8.0",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
                 "symfony/deprecation-contracts": "^2.5 || ^3.0",
@@ -163,7 +163,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/guzzle/issues",
-                "source": "https://github.com/guzzle/guzzle/tree/7.15.3"
+                "source": "https://github.com/guzzle/guzzle/tree/8.8.1"
             },
             "funding": [
                 {
@@ -179,21 +179,21 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-01T23:28:28+00:00",
-            "published-time": "2026-12-01T23:29:44+00:00"
+            "time": "2026-12-17T00:46:46+00:00",
+            "published-time": "2026-12-17T00:48:01+00:00"
         },
         {
             "name": "guzzlehttp/promises",
-            "version": "2.5.2",
+            "version": "3.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/promises.git",
-                "reference": "2823687acff28b2dbe67b2508a6b300e2c3fa4ce"
+                "reference": "a201cc78db93065f891278f86eaeaa1c97c5a158"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/promises/zipball/2823687acff28b2dbe67b2508a6b300e2c3fa4ce",
-                "reference": "2823687acff28b2dbe67b2508a6b300e2c3fa4ce",
+                "url": "https://api.github.com/repos/guzzle/promises/zipball/a201cc78db93065f891278f86eaeaa1c97c5a158",
+                "reference": "a201cc78db93065f891278f86eaeaa1c97c5a158",
                 "shasum": ""
             },
             "require": {
@@ -248,7 +248,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/promises/issues",
-                "source": "https://github.com/guzzle/promises/tree/2.5.2"
+                "source": "https://github.com/guzzle/promises/tree/3.2.0"
             },
             "funding": [
                 {
@@ -269,16 +269,16 @@
         },
         {
             "name": "guzzlehttp/psr7",
-            "version": "2.13.0",
+            "version": "3.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/guzzle/psr7.git",
-                "reference": "dad89620b7a6edb60c15858442eb2e408b45d8f4"
+                "reference": "97cc897a292daba6e5d89d864d9012edb8d2d2f4"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/guzzle/psr7/zipball/dad89620b7a6edb60c15858442eb2e408b45d8f4",
-                "reference": "dad89620b7a6edb60c15858442eb2e408b45d8f4",
+                "url": "https://api.github.com/repos/guzzle/psr7/zipball/97cc897a292daba6e5d89d864d9012edb8d2d2f4",
+                "reference": "97cc897a292daba6e5d89d864d9012edb8d2d2f4",
                 "shasum": ""
             },
             "require": {
@@ -370,7 +370,7 @@
             ],
             "support": {
                 "issues": "https://github.com/guzzle/psr7/issues",
-                "source": "https://github.com/guzzle/psr7/tree/2.13.0"
+                "source": "https://github.com/guzzle/psr7/tree/3.7.0"
             },
             "funding": [
                 {
@@ -386,8 +386,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-11-22T00:00:35+00:00",
-            "published-time": "2026-11-22T00:01:04+00:00"
+            "time": "2026-12-17T02:59:12+00:00",
+            "published-time": "2026-12-17T02:59:37+00:00"
         },
         {
             "name": "hosteurope/password-generator",
@@ -629,17 +629,17 @@
             "published-time": "2026-10-13T21:52:58+00:00"
         },
         {
-            "name": "mensbeam/html-parser",
-            "version": "1.4.3",
+            "name": "mensbeam/html-sanitizer",
+            "version": "1.1.0",
             "source": {
                 "type": "git",
-                "url": "https://github.com/mensbeam/HTML-Parser.git",
-                "reference": "8de1a97cbc28729434bcc75f772fb5f8e6eaa945"
+                "url": "https://codeberg.org/mensbeam/html-sanitizer.git",
+                "reference": "9a6caaa85ead0a52a39fccdd9334cbfa0c3d0c05"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mensbeam/HTML-Parser/zipball/8de1a97cbc28729434bcc75f772fb5f8e6eaa945",
-                "reference": "8de1a97cbc28729434bcc75f772fb5f8e6eaa945",
+                "url": "https://codeberg.org/api/v1/repos/mensbeam/html-sanitizer/archive/9a6caaa85ead0a52a39fccdd9334cbfa0c3d0c05.zip",
+                "reference": "9a6caaa85ead0a52a39fccdd9334cbfa0c3d0c05",
                 "shasum": ""
             },
             "require": {
@@ -651,13 +651,12 @@
                 "php": ">=8.0"
             },
             "require-dev": {
-                "phake/phake": "^4.7",
-                "phpunit/phpunit": "^13.3"
+                "bamarni/composer-bin-plugin": "^1.3"
             },
             "type": "library",
             "extra": {
                 "bamarni-bin": {
-                    "bin-links": false,
+                    "bin-links": true,
                     "forward-command": true
                 }
             },
@@ -688,7 +687,8 @@
                 "sanitizer"
             ],
             "support": {
-                "source": "https://github.com/mensbeam/HTML-Parser/tree/1.4.3"
+                "issues": "https://codeberg.org/mensbeam/html-sanitizer/issues",
+                "source": "https://codeberg.org/mensbeam/html-sanitizer/tag/1.1.0"
             },
             "time": "2026-10-22T08:21:02+00:00",
             "published-time": "2026-10-22T12:24:34+00:00"
@@ -816,7 +816,7 @@
             "source": {
                 "type": "git",
                 "url": "https://code.mensbeam.com/MensBeam/lax/",
-                "reference": "87b1ca42e0305ddf931ba6e8504ec036234b9392"
+                "reference": "0afaa3ef9916e9151fb2850935e125c008785092"
             },
             "require": {
                 "ext-dom": "*",
@@ -883,7 +883,7 @@
                 }
             ],
             "description": "A lax newsfeed parser",
-            "time": "2026-12-05T15:15:42+00:00"
+            "time": "2026-12-19T14:28:00+00:00"
         },
         {
             "name": "mensbeam/microformats",
@@ -951,16 +951,16 @@
         },
         {
             "name": "mensbeam/mimesniff",
-            "version": "0.3.0",
+            "version": "0.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mensbeam/mime.git",
-                "reference": "13f4eddf1ed7db6438ab4f945021a0c90b2d8052"
+                "reference": "67af89a2d679832f7e2c1e4c1b7db3abcba73b9f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mensbeam/mime/zipball/13f4eddf1ed7db6438ab4f945021a0c90b2d8052",
-                "reference": "13f4eddf1ed7db6438ab4f945021a0c90b2d8052",
+                "url": "https://api.github.com/repos/mensbeam/mime/zipball/67af89a2d679832f7e2c1e4c1b7db3abcba73b9f",
+                "reference": "67af89a2d679832f7e2c1e4c1b7db3abcba73b9f",
                 "shasum": ""
             },
             "require": {
@@ -996,7 +996,7 @@
             ],
             "support": {
                 "issues": "https://github.com/mensbeam/mime/issues",
-                "source": "https://github.com/mensbeam/mime/tree/0.3.0"
+                "source": "https://github.com/mensbeam/mime/tree/0.4.0"
             },
             "time": "2026-09-25T22:25:50+00:00",
             "published-time": "2026-09-25T22:26:31+00:00"

@@ -68,10 +68,6 @@
     "repositories": [
         {
             "type": "vcs",
-            "url": "https://github.com/JKingweb/laminas-xml/"
-        },
-        {
-            "type": "vcs",
             "url": "https://code.mensbeam.com/MensBeam/lax/"
         }
     ],
