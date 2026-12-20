@@ -12,14 +12,15 @@ use JKingWeb\Arsse\Arsse;
 use JKingWeb\Arsse\Db\SQLite3\Driver;
 use JKingWeb\Arsse\ImportExport\AbstractImportExport;
 use JKingWeb\Arsse\Test\Database;
+use Phake\IMock;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\JKingWeb\Arsse\ImportExport\AbstractImportExport::class)]
 class TestImportExport extends \JKingWeb\Arsse\Test\AbstractTest {
-    protected $drv;
-    protected $proc;
-    protected $data;
-    protected $primed;
+    protected ?Driver $drv;
+    protected AbstractImportExport|IMock|null $proc;
+    protected mixed $data;
+    protected mixed $primed;
     protected $checkTables = [
         'arsse_folders'       => ["id", "owner", "parent", "name"],
         'arsse_subscriptions' => ["id", "owner", "folder", "feed_title", "title", "url", "deleted"],

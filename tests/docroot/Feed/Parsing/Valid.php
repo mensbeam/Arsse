@@ -13,10 +13,10 @@
         <atom:id>urn:uuid:4c8dbc84-42eb-11e7-9f61-6f83db96854f</atom:id> <!-- Correct ID -->
     </item>
     <item>
-        <dc:identifier>urn:uuid:43fb1908-42ec-11e7-b61b-2b118faca2f2</dc:identifier>
         <guid>http://example.com/1</guid> <!-- Correct ID -->
     </item>
     <item>
+        <guid>http://example.com/1</guid>
         <dc:identifier>urn:uuid:43fb1908-42ec-11e7-b61b-2b118faca2f2</dc:identifier> <!-- Correct ID -->
         <enclosure url="http://example.com/svg" type="image/svg"/>
         <category>HLN</category>

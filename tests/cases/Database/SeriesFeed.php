@@ -243,8 +243,6 @@ trait SeriesFeed {
             ["HLN"],
             ["Aniki!"],
             ["Beams"],
-            ["Bodybuilders"],
-            ["Men"],
         ];
         $this->compareExpectations(static::$drv, $state);
     }

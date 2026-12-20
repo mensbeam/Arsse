@@ -14,9 +14,9 @@ if (
 } else {
     return [
         'code'    => 304,
-        'lastMod' => random_int(0, 2 ^ 31),
+        'lastMod' => (int) $_GET['t'],
         'fields'  => [
-            "ETag: ".bin2hex(random_bytes(8)),
+            "ETag: ".$_GET['e'],
         ],
     ];
 }

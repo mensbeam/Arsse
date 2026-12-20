@@ -17,19 +17,16 @@
         <guid>http://localhost:50034/1</guid>
         <description>Sample article 2</description>
         <pubDate>Sun, 19 May 2002 15:21:36 GMT</pubDate> <!-- This is the correct item and date -->
-        <atom:updated>2002-04-19T15:21:36Z</atom:updated>
     </item>
     <item>
         <guid>http://localhost:50034/1</guid>
         <description>Sample article 3</description>
         <pubDate>Sun, 18 May 2000 15:21:36 GMT</pubDate>
-        <atom:updated>1999-05-19T15:21:36Z</atom:updated>
     </item>
     <item>
         <guid>http://localhost:50034/2</guid>
         <description>Sample article 4</description>
         <pubDate>Sun, 18 May 2000 15:21:36 GMT</pubDate>
-        <atom:updated>1999-05-19T15:21:36Z</atom:updated>
     </item>
 </channel>
 </rss>

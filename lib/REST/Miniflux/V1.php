@@ -26,6 +26,7 @@ use JKingWeb\Arsse\User\Exception as UserException;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use GuzzleHttp\Psr7\Uri;
+use JKingWeb\Arsse\FeedReader;
 
 class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
     // NOTE: Commit, build date, and Go version are synthetic
@@ -73,7 +74,6 @@ class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
      * will ease interoperability.
      */
     protected const VALID_JSON = [
-
         'url'                                  => "string",
         'username'                             => "string",
         'password'                             => "string",
@@ -190,7 +190,7 @@ class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
         'language'                             => "lang",
         'timezone'                             => "tz",
     ];
-    /** A list of Miniflux-sp */
+    /** A list of Miniflux-specific user metadata properties and their defaults */
     protected const USER_META_DEFAULTS = [
         'theme'                                => "light_serif",
         'entry_sorting_direction'              => "asc",
@@ -213,6 +213,18 @@ class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
         'media_playback_rate'                  => 1,
         'block_filter_entry_rules'             => "",
         'keep_filter_entry_rules'              => "",
+    ];
+    protected const FEED_TYPE_MAP = [
+        'application/rss+xml'   => "rss",
+        'application/atom+xml'  => "atom",
+        'application/rdf+xml'   => "rdf",
+        'application/feed+json' => "json",
+        'text/mf2+html'         => "hfeed",
+        'application/xml'       => "rss",
+        'text/xml'              => "rss",
+        'application/json'      => "json",
+        'text/json'             => "json",
+        'text/html'             => "hfeed",
     ];
     protected const ARTICLE_COLUMNS = [
         "id", "url", "title", "subscription",
@@ -756,7 +768,8 @@ class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
     protected function discoverSubscriptions(array $data): ResponseInterface {
         try {
             $url = URL::normalize((string) $data['url'], $data['username'], $data['password']);
-            $list = Feed::discoverAll($url, $data['user_agent'], $data['cookie']);
+            $r = new FeedReader;
+            $discovered = $r->discover($url, $r->makeHeaders($url, "", "", $data['user_agent'], $data['cookie']));
         } catch (FeedException $e) {
             $msg = [
                 10502 => "Fetch404",
@@ -767,9 +780,13 @@ class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
             return self::respError($msg, 502);
         }
         $out = [];
-        foreach ($list as $url) {
-            // TODO: This needs to be refined once PicoFeed is replaced
-            $out[] = ['title' => "Feed", 'type' => "rss", 'url' => $url];
+        $list = $discovered->feedType ? [$discovered->defaultFeed()] : $discovered->feedLinks;
+        foreach ($list as $l) {
+            $out[] = [
+                'title' => $l->title ?? ($discovered->feedType ? $discovered->meta->url->toAsciiString() : null),
+                'type' => self::FEED_TYPE_MAP[(string) $l->type] ?? "rss",
+                'url' => $l->url->toAsciiString(),
+            ];
         }
         return HTTP::respJson($out);
     }
@@ -1540,7 +1557,8 @@ class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
             $c = (new Context)->article((int) $path[1]);
             $entry = Arsse::$db->articleList(Arsse::$user->id, $c, ["url", "subscription"])->getRow();
             $sub = Arsse::$db->subscriptionPropertiesGet(Arsse::$user->id, (int) $entry['subscription']);
-            return HTTP::respJson(['content' => Feed::scrapeSingle($entry['url'], $sub['url'], $sub['user_agent'], $sub['cookie'])]);
+            $r = new FeedReader;
+            return HTTP::respJson(['content' => $r->scrapeArticle($entry['url'], $r->makeHeaders($sub['url'], "", "", $sub['user_agent'], $sub['cookie']))]);
         } catch (ExceptionInput $e) {
             return $this->respError("404", 404);
         } catch (FeedException $e) {

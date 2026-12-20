@@ -4,9 +4,7 @@
 <html>
 <title>Example article</title>
 <body>
-    <article>
-        <p>Partial content, followed by more content<script>document.write('OOK');</script></p>
-    </article>
+    <p>Partial content, followed by more content<script>document.write('OOK');</script></p>
 </body>
 </html>
 MESSAGE_BODY

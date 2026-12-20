@@ -611,13 +611,13 @@ abstract class AbstractTest extends \PHPUnit\Framework\TestCase {
 
     /** Guzzle's exception classes require some fairly complicated construction; this abstracts it all away so that only message and code need be supplied  */
     protected function mockGuzzleException(string $class, ?string $message = null, ?int $code = null, ?\Throwable $e = null): GuzzleException {
+        $req = \Phake::mock(RequestInterface::class);
         if (is_a($class, RequestException::class, true)) {
-            $req = \Phake::mock(RequestInterface::class);
             $res = \Phake::mock(ResponseInterface::class);
             \Phake::when($res)->getStatusCode(\Phake::anyParameters())->thenReturn($code ?? 0);
             return new $class($message ?? "", $req, $res, $e);
         } else {
-            return new $class($message ?? "", $code ?? 0, $e);
+            return new $class($message ?? "", $req, $code ?? 0, $e);
         }
     }
 }

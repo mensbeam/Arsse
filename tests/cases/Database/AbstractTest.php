@@ -72,7 +72,7 @@ abstract class AbstractTest extends \JKingWeb\Arsse\Test\AbstractTest {
     public function setUp(): void {
         // get the name of the test's test series
         $this->series = $this->findTraitofTest($this->name());
-        static::clearData();
+        parent::setUp();
         static::setConf();
         if (strlen(static::$failureReason)) {
             $this->markTestSkipped(static::$failureReason);

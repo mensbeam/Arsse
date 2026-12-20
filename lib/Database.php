@@ -18,6 +18,8 @@ use JKingWeb\Arsse\Misc\ValueInfo as V;
 use JKingWeb\Arsse\Misc\URL;
 use JKingWeb\Arsse\Rule\Rule;
 use JKingWeb\Arsse\Rule\Exception as RuleException;
+use MensBeam\Lax\Category;
+use MensBeam\Lax\Entry;
 
 /** The high-level interface with the database
  *
@@ -829,7 +831,8 @@ class Database {
             $id = $this->db->prepare("SELECT id from arsse_subscriptions where owner = ? and url = ?", "str", "str")->run($user, $url)->getValue();
             if (!$id) {
                 // if it doesn't exist, perform discovery
-                $url = Feed::discover($url, $properties['user_agent'] ?? null, $properties['cookie'] ?? null);
+                $r = new FeedReader;
+                $url = $r->discoverOrFail($url, $r->makeHeaders($url, "", "", $properties['user_agent'] ?? null, $properties['cookie'] ?? null))->defaultFeed()->url->toAsciiString();
             }
         }
         try {
@@ -1288,11 +1291,13 @@ class Database {
         // the Feed object throws an exception when there are problems, but that isn't ideal
         // here. When an exception is thrown it should update the database with the
         // error instead of failing; if other exceptions are thrown, we should simply roll back
+        $reader = new FeedReader;
+        $headers = $reader->makeHeaders($f['url'], (string) Date::transform($f['modified'], "http", "sql"), $f['etag'], $f['user_agent'], $f['cookie']);
         try {
-            $feed = new Feed((int) $subID, $f['url'], (string) Date::transform($f['modified'], "http", "sql"), $f['etag'], $f['user_agent'], $f['cookie'], $scrape);
-            if (!$feed->modified) {
+            $feed = $reader->fetchFeed($f['url'], $headers, (int) $subID, $scrape);
+            if (!$feed->extra->modified) {
                 // if the feed hasn't changed, just compute the next fetch time and record it
-                $this->db->prepare("UPDATE arsse_subscriptions SET updated = CURRENT_TIMESTAMP, next_fetch = ? WHERE id = ?", 'datetime', 'int')->run($feed->nextFetch, $subID);
+                $this->db->prepare("UPDATE arsse_subscriptions SET updated = CURRENT_TIMESTAMP, next_fetch = ? WHERE id = ?", 'datetime', 'int')->run($feed->extra->nextFetch, $subID);
                 return false;
             }
         } catch (Feed\Exception $e) {
@@ -1300,26 +1305,26 @@ class Database {
             $this->db->prepareArray(
                 "UPDATE arsse_subscriptions SET updated = CURRENT_TIMESTAMP, next_fetch = ?, err_count = err_count + 1, err_msg = ? WHERE id = ?",
                 ['datetime', 'str', 'int']
-            )->run(Feed::nextFetchOnError($f['err_count']), $e->getMessage(), $subID);
+            )->run($reader->nextFetchOnError((int) $f['err_count']), $e->getMessage(), $subID);
             if ($throwError) {
                 throw $e;
             }
             return false;
         }
         //prepare the necessary statements to perform the update
-        if (sizeof($feed->newItems) || sizeof($feed->changedItems)) {
+        if (sizeof($feed->extra->newEntries) || sizeof($feed->extra->updatedEntries)) {
             $qInsertEnclosure = $this->db->prepare("INSERT INTO arsse_enclosures(article,url,type) values(?,?,?)", 'int', 'str', 'str');
             $qInsertCategory = $this->db->prepare("INSERT INTO arsse_categories(article,name) values(?,?)", 'int', 'str');
             $qInsertEdition = $this->db->prepare("INSERT INTO arsse_editions(article) values(?)", 'int');
         }
-        if (sizeof($feed->newItems)) {
+        if (sizeof($feed->extra->newEntries)) {
             $qInsertArticle = $this->db->prepareArray(
                 "INSERT INTO arsse_articles(url,title,author,published,edited,guid,url_title_hash,url_content_hash,title_content_hash,subscription,hidden) values(?,?,?,?,?,?,?,?,?,?,?)",
                 ["str", "str", "str", "datetime", "datetime", "str", "str", "str", "str", "int", "bool"]
             );
             $qInsertContent = $this->db->prepareArray("INSERT INTO arsse_article_contents(id, content) values(?,?)", ["int", "str"]);
         }
-        if (sizeof($feed->changedItems)) {
+        if (sizeof($feed->extra->updatedEntries)) {
             $qDeleteEnclosures = $this->db->prepare("DELETE FROM arsse_enclosures WHERE article = ?", 'int');
             $qDeleteCategories = $this->db->prepare("DELETE FROM arsse_categories WHERE article = ?", 'int');
             $qUpdateArticle = $this->db->prepareArray(
@@ -1344,72 +1349,81 @@ class Database {
             $block = ""; // @codeCoverageIgnore
         }
         // determine if the feed icon needs to be updated, and update it if appropriate
+        $feed->extra->icon = $reader->fetchFeedIcon(null, $feed, $headers);
         $tr = $this->db->begin();
         $icon = null;
-        if ($feed->iconUrl) {
-            $icon = $this->db->prepare("SELECT id, url, type, data from arsse_icons where url = ?", "str")->run($feed->iconUrl)->getRow();
+        if ($feed->extra->icon) {
+            $icon = $this->db->prepare("SELECT id, url, type, data from arsse_icons where url = ?", "str")->run($feed->icon->toAsciiString())->getRow();
             if ($icon) {
                 // update the existing icon if necessary
-                if ($feed->iconType !== $icon['type'] || $feed->iconData !== $icon['data']) {
-                    $this->db->prepare("UPDATE arsse_icons set type = ?, data = ? where id = ?", "str", "blob", "int")->run($feed->iconType, $feed->iconData, $icon['id']);
+                if (((string) $feed->extra->icon->meta->type) !== $icon['type'] || $feed->extra->icon->data !== $icon['data']) {
+                    $this->db->prepare("UPDATE arsse_icons set type = ?, data = ? where id = ?", "str", "blob", "int")->run($feed->extra->icon->meta->type, $feed->extra->icon->data, $icon['id']);
                 }
                 $icon = $icon['id'];
             } else {
                 // add the new icon to the cache
-                $icon = $this->db->prepare("INSERT INTO arsse_icons(url, type, data) values(?, ?, ?)", "str", "str", "blob")->run($feed->iconUrl, $feed->iconType, $feed->iconData)->lastId();
+                $icon = $this->db->prepare("INSERT INTO arsse_icons(url, type, data) values(?, ?, ?)", "str", "str", "blob")->run($feed->extra->icon->meta->url->toAsciiString(), $feed->extra->icon->meta->type, $feed->extra->icon->data)->lastId();
             }
         }
         $articleMap = [];
         // actually perform updates, starting with inserting new articles
-        foreach ($feed->newItems as $k => $article) {
+        /** @var Entry $article */
+        foreach ($feed->extra->newEntries as $k => $article) {
+            $categories = array_map(function(Category $c): string {
+                return $c->label ?? $c->name;
+            }, $article->categories);
             $articleID = $qInsertArticle->run(
-                $article->url,
-                $article->title,
-                $article->author,
-                $article->publishedDate,
-                $article->updatedDate,
-                $article->id,
-                $article->urlTitleHash,
-                $article->urlContentHash,
-                $article->titleContentHash,
+                $article->link ? $article->link->toAsciiString() : null,
+                $article->extra->title,
+                $article->people[0]->name ?? "",
+                $article->dateCreated,
+                $article->dateModified,
+                $article->extra->id,
+                $article->extra->urlTitleHash,
+                $article->extra->urlContentHash,
+                $article->extra->titleContentHash,
                 $subID,
-                !Rule::apply($keep, $block, $article->url ?? "", $article->title ?? "", $article->author ?? "", $article->categories)
+                !Rule::apply($keep, $block, $article->url ?? "", $article->extra->title ?? "", $article->people[0]->name ?? "", $categories)
             )->lastId();
-            $qInsertContent->run($articleID, $article->scrapedContent ?? $article->content);
+            $qInsertContent->run($articleID, $article->extra->scrapedContent ?? $article->extra->content);
             // note the new ID for later use
             $articleMap[$k] = $articleID;
             // insert any enclosures
-            if ($article->enclosureUrl) {
-                $qInsertEnclosure->run($articleID, $article->enclosureUrl, $article->enclosureType);
+            if ($article->enclosures) {
+                $qInsertEnclosure->run($articleID, $article->enclosures[0]->url->toAsciiString(), $article->enclosures[0]->type);
             }
             // insert any categories
-            foreach ($article->categories as $c) {
+            foreach ($categories as $c) {
                 $qInsertCategory->run($articleID, $c);
             }
             // assign a new edition ID to the article
             $qInsertEdition->run($articleID);
         }
         // next update existing artricles which have been edited
-        foreach ($feed->changedItems as $articleID => $article) {
+        /** @var Entry $article */
+        foreach ($feed->extra->updatedEntries as $articleID => $article) {
+            $categories = array_map(function(Category $c): string {
+                return $c->label ?? $c->name;
+            }, $article->categories);
             $qUpdateArticle->run(
-                !Rule::apply($keep, $block, $article->url ?? "", $article->title ?? "", $article->author ?? "", $article->categories),
-                $article->url,
-                $article->title,
-                $article->author,
-                $article->publishedDate,
-                $article->updatedDate,
-                $article->id,
-                $article->urlTitleHash,
-                $article->urlContentHash,
-                $article->titleContentHash,
+                !Rule::apply($keep, $block, $article->url ?? "", $article->extra->title ?? "", $article->author ?? "", $categories),
+                $article->link ? $article->link->toAsciiString() : null,
+                $article->extra->title,
+                $article->people[0]->name ?? "",
+                $article->dateCreated,
+                $article->dateModified,
+                $article->extra->id,
+                $article->extra->urlTitleHash,
+                $article->extra->urlContentHash,
+                $article->extra->titleContentHash,
                 $articleID
             );
-            $qUpdateContent->run($article->scrapedContent ?? $article->content, $articleID);
+            $qUpdateContent->run($article->extra->scrapedContent ?? $article->extra->content, $articleID);
             // delete all enclosures and categories and re-insert them
             $qDeleteEnclosures->run($articleID);
             $qDeleteCategories->run($articleID);
-            if ($article->enclosureUrl) {
-                $qInsertEnclosure->run($articleID, $article->enclosureUrl, $article->enclosureType);
+            if ($article->enclosures) {
+                $qInsertEnclosure->run($articleID, $article->enclosures[0]->url->toAsciiString(), $article->enclosures[0]->type);
             }
             foreach ($article->categories as $c) {
                 $qInsertCategory->run($articleID, $c);
@@ -1422,12 +1436,12 @@ class Database {
             "UPDATE arsse_subscriptions SET feed_title = ?, source = ?, updated = CURRENT_TIMESTAMP, last_mod = ?, etag = ?, err_count = 0, err_msg = '', next_fetch = ?, size = ?, icon = ? WHERE id = ?",
             ["str", "str", "datetime", "strict str", "datetime", "int", "int", "int"]
         )->run(
-            $feed->title,
-            $feed->siteUrl,
-            $feed->lastModified,
-            $feed->etag,
-            $feed->nextFetch,
-            sizeof($feed->items),
+            $feed->extra->title,
+            $feed->link ? $feed->link->toAsciiString() : null,
+            $feed->meta->lastModified,
+            $feed->meta->etag,
+            $feed->extra->nextFetch,
+            sizeof($feed->entries),
             $icon,
             $subID
         );
@@ -1597,7 +1611,7 @@ class Database {
             'title'              => "arsse_articles.title",                                                                                                                              // The title
             'author'             => "arsse_articles.author",                                                                                                                             // The name of the author
             'content'            => "arsse_article_contents.content",                                                                                                                    // The article content
-            'guid'               => "arsse_articles.guid",                                                                                                                               // The GUID of the article, as presented in the feed (NOTE: Picofeed actually provides a hash of the ID)
+            'guid'               => "arsse_articles.guid",                                                                                                                               // The GUID of the article, as presented in the feed (NOTE: We actually use a hash of the ID for historical reasons)
             'fingerprint'        => "arsse_articles.url_title_hash || ':' || arsse_articles.url_content_hash || ':' || arsse_articles.title_content_hash",                               // A combination of three hashes
             'folder'             => "coalesce(arsse_subscriptions.folder,0)",                                                                                                            // The folder of the article's feed. This is mainly for use in WHERE clauses
             'top_folder'         => "coalesce(folder_data.top,0)",                                                                                                                       // The top-most folder of the article's feed. This is mainly for use in WHERE clauses
@@ -1617,7 +1631,7 @@ class Database {
             'modified_date'      => "arsse_articles.modified",                                                                                                                           // The date at which the article was last updated in our database
             'added_date'         => "arsse_articles.added",                                                                                                                              // The date at which the article was created in our database
             'marked_date'        => "$greatest(arsse_articles.modified, coalesce(arsse_articles.marked, '0001-01-01 00:00:00'), coalesce(label_stats.modified, '0001-01-01 00:00:00'))", // The date at which the article metadata was last modified by the user
-            'media_url'          => "arsse_enclosures.url",                                                                                                                              // The URL of the article's enclosure, if any (NOTE: Picofeed only exposes one enclosure)
+            'media_url'          => "arsse_enclosures.url",                                                                                                                              // The URL of the article's enclosure, if any (NOTE: We only use one enclosure, for now)
             'media_type'         => "arsse_enclosures.type",                                                                                                                             // The Content-Type of the article's enclosure, if any
         ];
     }

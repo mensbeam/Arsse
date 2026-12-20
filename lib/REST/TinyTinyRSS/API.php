@@ -20,6 +20,7 @@ use JKingWeb\Arsse\ExceptionType;
 use JKingWeb\Arsse\Db\ExceptionInput;
 use JKingWeb\Arsse\Db\ResultEmpty;
 use JKingWeb\Arsse\Feed\Exception as FeedException;
+use JKingWeb\Arsse\FeedReader;
 use JKingWeb\Arsse\Misc\URL;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\ResponseInterface;
@@ -843,6 +844,7 @@ class API extends \JKingWeb\Arsse\REST\AbstractHandler {
             // if the feed URL or the category ID is invalid, throw an error
             throw new Exception("INCORRECT_USAGE");
         }
+        $id = null;
         $url = (string) $data['feed_url'];
         $folder = (int) $data['category_id'];
         $fetchUser = $data['login'];
@@ -867,8 +869,8 @@ class API extends \JKingWeb\Arsse\REST\AbstractHandler {
                 return $this->feedError($e);
             }
             // subscription already exists; retrieve the existing ID and return that with the correct code
+            $subs = Arsse::$db->subscriptionList(Arsse::$user->id);
             for ($triedDiscovery = 0; $triedDiscovery <= 1; $triedDiscovery++) {
-                $subs = Arsse::$db->subscriptionList(Arsse::$user->id);
                 $id = false;
                 foreach ($subs as $sub) {
                     if ($sub['url'] === $url) {
@@ -882,7 +884,7 @@ class API extends \JKingWeb\Arsse\REST\AbstractHandler {
                     // if we didn't find the ID we perform feed discovery for the next iteration; this is pretty messy: discovery ends up being done twice because it was already done in $db->subscriptionAdd()
                     try {
                         $url = URL::normalize($url, $fetchUser, $fetchPassword);
-                        $url = Feed::discover($url);
+                        $url = (new FeedReader)->discoverOrFail($url)->defaultFeed()->url->toAsciiString();
                     } catch (FeedException $e) {
                         // feed errors (handled above)
                         return $this->feedError($e);

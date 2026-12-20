@@ -13,10 +13,6 @@ class Arsse {
         "intl",      // as this extension is required to prepare formatted messages, its absence will throw a distinct English-only exception
         "dom",
         "filter",
-        "json",      // part of the PHP core since version 8.0
-        "hash",      // part of the PHP core since version 7.4
-        "simplexml", // required by PicoFeed only
-        "iconv",     // required by PicoFeed only
     ];
 
     /** @var Factory|\Phake\IMock */

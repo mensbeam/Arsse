@@ -59,6 +59,7 @@ abstract class AbstractImportExport {
         foreach ($folders as $id => $f) {
             $parent = $folderMap[$f['parent']];
             // find a match for the import folder in the existing folders
+            /** @var array $db */
             foreach ($foldersDb as $db) {
                 if ((int) $db['parent'] == $parent && $db['name'] === $f['name']) {
                     $folderMap[$id] = (int) $db['id'];
@@ -78,6 +79,7 @@ abstract class AbstractImportExport {
             $new = false;
             // find a match for the import feed in existing subscriptions, if necessary; reveal the subscription if it's just been added
             if (!isset($feedMap[$k])) {
+                /** @var array $db */
                 foreach ($feedsDb as $db) {
                     if ($db['url'] === $f['url']) {
                         $feedMap[$k] = (int) $db['id'];
@@ -110,6 +112,7 @@ abstract class AbstractImportExport {
         foreach ($tagMap as $tag => $subs) {
             // make sure the tag exists
             $found = false;
+            /** @var array $db */
             foreach ($tagsDb as $db) {
                 if ($tag === $db['name']) {
                     $found = true;

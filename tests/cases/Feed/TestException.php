@@ -12,10 +12,10 @@ use GuzzleHttp\Exception\BadResponseException;
 use GuzzleHttp\Exception\TooManyRedirectsException;
 use GuzzleHttp\Exception\TransferException;
 use JKingWeb\Arsse\Feed\Exception as FeedException;
+use MensBeam\Lax\Exception as LaxException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
-use PicoFeed\PicoFeedException;
 
 #[CoversClass(\JKingWeb\Arsse\Feed\Exception::class)]
 #[Group('slow')]
@@ -119,14 +119,14 @@ class TestException extends \JKingWeb\Arsse\Test\AbstractTest {
         ];
     }
 
-    #[DataProvider('provideHTTPErrors')]
-    public function testHandleHttpErrors(int $code, string $message): void {
+    #[DataProvider('provideGuzzleHTTPErrors')]
+    public function testHandleGuzzleHttpErrors(int $code, string $message): void {
         $e = $this->mockGuzzleException(BadResponseException::class, "Irrelevant message", $code);
         $this->assertException($message, "Feed");
         throw new FeedException("", ['url' => "https://example.com/"], $e);
     }
 
-    public static function provideHTTPErrors() {
+    public static function provideGuzzleHTTPErrors() {
         $specials = [
             401 => "unauthorized",
             403 => "forbidden",
@@ -136,7 +136,7 @@ class TestException extends \JKingWeb\Arsse\Test\AbstractTest {
             414 => "invalidUrl",
             451 => "invalidUrl",
         ];
-        $out = array_fill(400, (600 - 400), "transmissionError");
+        $out = array_fill(400, 100, "transmissionError");
         foreach ($specials as $k => $t) {
             $out[$k] = $t;
         }
@@ -146,18 +146,46 @@ class TestException extends \JKingWeb\Arsse\Test\AbstractTest {
         return $out;
     }
 
-    #[DataProvider('providePicoFeedException')]
-    public function testHandlePicofeedException(PicoFeedException $e, string $message) {
+    #[DataProvider("provideLaxHTTPErrors")]
+    public function testHandleLaxHttpErrors(int $code, string $symbol, string $message): void {
+        $this->assertException($message, "Feed");
+        throw new FeedException("", ['url' => "http://example.test/"], new LaxException($symbol, "http://example.test/", (string) $code));
+    }
+
+    public static function provideLaxHTTPErrors(): iterable {
+        $specials = [
+            401 => ["requestError", "unauthorized"],
+            403 => ["requestError", "forbidden"],
+            404 => ["notFound", "invalidUrl"],
+            408 => ["requestError", "timeout"],
+            410 => ["notFound", "invalidUrl"],
+            414 => ["requestError", "invalidUrl"],
+            451 => ["requestError", "invalidUrl"],
+        ];
+        foreach (range(300, 399) as $code) {
+            yield $code => [$code, "redirected", "transmissionError"];
+        }
+        foreach (range(400, 499) as $code) {
+            yield $code => [$code, ...($specials[$code] ?? ["requestError", "transmissionError"])];
+        }
+        foreach (range(500, 599) as $code) {
+            yield $code => [$code, "responseError", "transmissionError"];
+        }
+        yield 600 => [600, "unexpectedStatusCode", "transmissionError"];
+    }
+
+    #[DataProvider('provideLaxException')]
+    public function testHandleLaxException(LaxException $e, string $message) {
         $this->assertException($message, "Feed");
         throw new FeedException("", ['url' => "https://example.com/"], $e);
     }
 
-    public static function providePicoFeedException() {
+    public static function provideLaxException() {
         return [
-            'Failed feed discovery' => [new \PicoFeed\Reader\SubscriptionNotFoundException,  "subscriptionNotFound"],
-            'Unsupported format'    => [new \PicoFeed\Reader\UnsupportedFeedFormatException, "unsupportedFeedFormat"],
-            'Malformed XML'         => [new \PicoFeed\Parser\MalformedXmlException,          "malformedXml"],
-            'XML entity expansion'  => [new \PicoFeed\Parser\XmlEntityException,             "xmlEntity"],
+            'Failed feed discovery' => [new LaxException("noFeedDiscovered", "https://example.com/"),               "subscriptionNotFound"],
+            'Unsupported format 1'  => [new LaxException("unsupportedFormat", "https://example.com/"),              "unsupportedFeedFormat"],
+            'Unsupported format 2'  => [new LaxException("notSupportedType", "https://example.com/", "text/plain"), "unsupportedFeedFormat"],
+            'Malformed XML'         => [new LaxException("corruptedData", "https://example.com/"),                  "malformedXml"],
         ];
     }
 

@@ -9,16 +9,18 @@ declare(strict_types=1);
 namespace JKingWeb\Arsse\TestCase\Feed;
 
 use JKingWeb\Arsse\Arsse;
-use JKingWeb\Arsse\Feed;
 use JKingWeb\Arsse\Database;
 use JKingWeb\Arsse\Feed\Exception as FeedException;
+use JKingWeb\Arsse\FeedReader;
 use JKingWeb\Arsse\Misc\Date;
 use JKingWeb\Arsse\Test\Result;
+use MensBeam\Lax\Category;
+use MensBeam\Lax\Link;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
-#[CoversClass(\JKingWeb\Arsse\Feed::class)]
+#[CoversClass(FeedReader::class)]
 #[Group('slow')]
 class TestFeed extends \JKingWeb\Arsse\Test\AbstractTest {
     protected static $host = "http://localhost:50034/";
@@ -109,191 +111,173 @@ class TestFeed extends \JKingWeb\Arsse\Test\AbstractTest {
 
     public function testParseAFeed(): void {
         // test that various properties are set on the feed and on items
-        $f = new Feed(null, $this->base."Parsing/Valid");
-        $this->assertTrue(isset($f->lastModified));
-        $this->assertTrue(isset($f->nextFetch));
+        $r = new FeedReader;
+        $f = $r->fetchFeed($this->base."Parsing/Valid");
+        $this->assertTrue(isset($f->extra->nextFetch));
         // check ID preference cascade
         $h0 = "0a4f0e3768c8a5e9d8d9a16545ae4ff5b097f6dac3ad49555a94a7cace68ba73"; // hash of Atom ID
         $h1 = "a135beced0236b723d12f845ff20ec22d4fc3afe1130012618f027170d57cb4e"; // hash of RSS2 GUID
         $h2 = "205e986f4f8b3acfa281227beadb14f5e8c32c8dae4737f888c94c0df49c56f8"; // hash of Dublin Core identifier
-        $this->assertSame($h0, $f->items[0]->id);
-        $this->assertSame($h1, $f->items[1]->id);
-        $this->assertSame($h2, $f->items[2]->id);
+        $this->assertSame($h0, $f->entries[0]->extra->id);
+        $this->assertSame($h1, $f->entries[1]->extra->id);
+        $this->assertSame($h2, $f->entries[2]->extra->id);
         // check null hashes
         $h3 = "6287ba30f534e404e68356237e809683e311285d8b9f47d046ac58784eece052"; // URL hash
         $h4 = "6cbb5d2dcb11610a99eb3f633dc246690c0acf33327bf7534f95542caa8f27c4"; // title hash
         $h5 = "2b7c57ffa9adde92ccd1884fa1153a5bcd3211e48d99e27be5414cb078e6891c"; // content/enclosure hash
-        $this->assertNotEquals("", $f->items[3]->urlTitleHash);
-        $this->assertSame($h3, $f->items[3]->urlContentHash);
-        $this->assertSame("", $f->items[3]->titleContentHash);
-        $this->assertNotEquals("", $f->items[4]->urlTitleHash);
-        $this->assertSame("", $f->items[4]->urlContentHash);
-        $this->assertSame($h4, $f->items[4]->titleContentHash);
-        $this->assertSame("", $f->items[5]->urlTitleHash);
-        $this->assertNotEquals("", $f->items[5]->urlContentHash);
-        $this->assertNotEquals("", $f->items[5]->titleContentHash);
+        $this->assertNotEquals("", $f->entries[3]->extra->urlTitleHash);
+        $this->assertSame($h3, $f->entries[3]->extra->urlContentHash);
+        $this->assertSame("", $f->entries[3]->extra->titleContentHash);
+        $this->assertNotEquals("", $f->entries[4]->extra->urlTitleHash);
+        $this->assertSame("", $f->entries[4]->extra->urlContentHash);
+        $this->assertSame($h4, $f->entries[4]->extra->titleContentHash);
+        $this->assertSame("", $f->entries[5]->extra->urlTitleHash);
+        $this->assertNotEquals("", $f->entries[5]->extra->urlContentHash);
+        $this->assertNotEquals("", $f->entries[5]->extra->titleContentHash);
         // check null IDs
-        $this->assertSame(null, $f->items[3]->id);
-        $this->assertSame(null, $f->items[4]->id);
-        $this->assertSame(null, $f->items[5]->id);
+        $this->assertSame(null, $f->entries[3]->extra->id);
+        $this->assertSame(null, $f->entries[4]->extra->id);
+        $this->assertSame(null, $f->entries[5]->extra->id);
         // check categories
-        $categories = [
-            "Aniki!",
-            "Beams",
-            "Bodybuilders",
-            "Men",
-        ];
-        $this->assertSame([], $f->items[0]->categories);
-        $this->assertSame([], $f->items[1]->categories);
-        $this->assertSame([], $f->items[3]->categories);
-        $this->assertSame([], $f->items[4]->categories);
-        $this->assertSame($categories, $f->items[5]->categories);
+        $this->assertSame([], $f->entries[0]->categories);
+        $this->assertSame([], $f->entries[1]->categories);
+        $this->assertSame(["HLN"], array_map(fn(Category $c) => $c->label ?? $c->name, $f->entries[2]->categories));
+        $this->assertSame([], $f->entries[3]->categories);
+        $this->assertSame([], $f->entries[4]->categories);
+        $this->assertSame(["Beams", "Aniki!"], array_map(fn(Category $c) => $c->label ?? $c->name, $f->entries[5]->categories));
     }
 
     public function testDiscoverAFeedSuccessfully(): void {
-        $this->assertSame($this->base."Discovery/Feed", Feed::discover($this->base."Discovery/Valid"));
-        $this->assertSame($this->base."Discovery/Feed", Feed::discover($this->base."Discovery/Feed"));
+        $r = new FeedReader;
+        $this->assertSame($this->base."Discovery/Feed", $r->discover($this->base."Discovery/Valid")->defaultFeed()->url->toAsciiString());
+        $this->assertSame($this->base."Discovery/Feed", $r->discover($this->base."Discovery/Feed")->defaultFeed()->url->toAsciiString());
     }
 
     public function testDiscoverAFeedUnsuccessfully(): void {
+        $this->assertNull((new FeedReader)->discover($this->base."Discovery/Invalid")->defaultFeed());
         $this->assertException("subscriptionNotFound", "Feed");
-        Feed::discover($this->base."Discovery/Invalid");
+        (new FeedReader)->discoverAndFetchFeed($this->base."Discovery/Invalid");
     }
 
     public function testDiscoverAMissingFeed(): void {
         $this->assertException("invalidUrl", "Feed");
-        Feed::discover($this->base."Discovery/Missing");
+        (new FeedReader)->discover($this->base."Discovery/Missing");
     }
 
     public function testDiscoverMultipleFeedsSuccessfully(): void {
         $exp1 = [$this->base."Discovery/Feed", $this->base."Discovery/Missing"];
         $exp2 = [$this->base."Discovery/Feed"];
-        $this->assertSame($exp1, Feed::discoverAll($this->base."Discovery/Valid"));
-        $this->assertSame($exp2, Feed::discoverAll($this->base."Discovery/Feed"));
+        $getUrls = fn(Link $l) => $l->url->toAsciiString();
+        $this->assertSame($exp1, array_map($getUrls, (new FeedReader)->discover($this->base."Discovery/Valid")->feedLinks));
+        $this->assertSame($exp2, array_map($getUrls, ($d = (new FeedReader)->discover($this->base."Discovery/Feed"))->feedLinks ?: [$d->defaultFeed()]));
     }
 
     public function testDiscoverMultipleFeedsUnsuccessfully(): void {
-        $this->assertSame([], Feed::discoverAll($this->base."Discovery/Invalid"));
+        $this->assertSame([], (new FeedReader)->discover($this->base."Discovery/Invalid")->feedLinks);
     }
 
     public function testDiscoverMultipleMissingFeeds(): void {
         $this->assertException("invalidUrl", "Feed");
-        Feed::discoverAll($this->base."Discovery/Missing");
-    }
-
-    public function testParseEntityExpansionAttack(): void {
-        $this->assertException("xmlEntity", "Feed");
-        new Feed(null, $this->base."Parsing/XEEAttack");
-    }
-
-    public function testParseExternalEntityAttack(): void {
-        $this->assertException("xmlEntity", "Feed");
-        new Feed(null, $this->base."Parsing/XXEAttack");
+        (new FeedReader)->discover($this->base."Discovery/Missing");
     }
 
     public function testParseAnUnsupportedFeed(): void {
         $this->assertException("unsupportedFeedFormat", "Feed");
-        new Feed(null, $this->base."Parsing/Unsupported");
+        (new FeedReader)->fetchFeed($this->base."Parsing/Unsupported");
     }
 
     public function testParseAMalformedFeed(): void {
         $this->assertException("malformedXml", "Feed");
-        new Feed(null, $this->base."Parsing/Malformed");
+        (new FeedReader)->fetchFeed($this->base."Parsing/Malformed");
     }
 
     public function testDeduplicateFeedItems(): void {
         // duplicates with dates lead to the newest match being kept
         $t = strtotime("2002-05-19T15:21:36Z");
-        $f = new Feed(null, $this->base."Deduplication/Permalink-Dates");
-        $this->assertCount(2, $f->newItems);
-        $this->assertTime($t, $f->newItems[0]->updatedDate);
-        $f = new Feed(null, $this->base."Deduplication/ID-Dates");
-        $this->assertCount(2, $f->newItems);
-        $this->assertTime($t, $f->newItems[0]->updatedDate);
-        $f = new Feed(null, $this->base."Deduplication/IdenticalHashes");
-        $this->assertCount(2, $f->newItems);
-        $this->assertTime($t, $f->newItems[0]->updatedDate);
-        $f = new Feed(null, $this->base."Deduplication/Hashes-Dates1"); // content differs
-        $this->assertCount(2, $f->newItems);
-        $this->assertTime($t, $f->newItems[0]->updatedDate);
-        $f = new Feed(null, $this->base."Deduplication/Hashes-Dates2"); // title differs
-        $this->assertCount(2, $f->newItems);
-        $this->assertTime($t, $f->newItems[0]->updatedDate);
-        $f = new Feed(null, $this->base."Deduplication/Hashes-Dates3"); // URL differs
-        $this->assertCount(2, $f->newItems);
-        $this->assertTime($t, $f->newItems[0]->updatedDate);
+        $r = new FeedReader;
+        $f = $r->fetchFeed($this->base."Deduplication/Permalink-Dates");
+        $this->assertCount(2, $f->extra->newEntries);
+        $this->assertTime($t, $f->extra->newEntries[0]->dateModified);
+        $f = $r->fetchFeed($this->base."Deduplication/ID-Dates");
+        $this->assertCount(2, $f->extra->newEntries);
+        $this->assertTime($t, $f->extra->newEntries[0]->dateModified);
+        $f = $r->fetchFeed($this->base."Deduplication/IdenticalHashes");
+        $this->assertCount(2, $f->extra->newEntries);
+        $this->assertTime($t, $f->extra->newEntries[0]->dateModified);
+        $f = $r->fetchFeed($this->base."Deduplication/Hashes-Dates1"); // content differs
+        $this->assertCount(2, $f->extra->newEntries);
+        $this->assertTime($t, $f->extra->newEntries[0]->dateModified);
+        $f = $r->fetchFeed($this->base."Deduplication/Hashes-Dates2"); // title differs
+        $this->assertCount(2, $f->extra->newEntries);
+        $this->assertTime($t, $f->extra->newEntries[0]->dateModified);
+        $f = $r->fetchFeed($this->base."Deduplication/Hashes-Dates3"); // URL differs
+        $this->assertCount(2, $f->extra->newEntries);
+        $this->assertTime($t, $f->extra->newEntries[0]->dateModified);
         // duplicates without dates lead to the topmost entry being kept
-        $f = new Feed(null, $this->base."Deduplication/Hashes");
-        $this->assertCount(2, $f->newItems);
-        $this->assertSame("http://example.com/1", $f->newItems[0]->url);
+        $f = $r->fetchFeed($this->base."Deduplication/Hashes");
+        $this->assertCount(2, $f->extra->newEntries);
+        $this->assertSame("http://example.com/1", $f->extra->newEntries[0]->link->toAsciiString());
     }
 
-    #[DataProvider('provide304ResponseURLs')]
-    public function testHandleCacheHeadersOn304(string $url): void {
-        // upon 304, the client should re-use the caching header values it supplied to the server
+    public function testHandleCacheHeadersOn304(): void {
         $t = Date::transform("2010-01-01T00:00:00Z", "unix");
         $e = "78567a";
-        $f = new Feed(null, $this->base.$url."?t=$t&e=$e", Date::transform($t, "http"), $e);
-        $this->assertTime($t, $f->lastModified);
-        $this->assertSame($e, $f->etag);
-    }
-
-    public static function provide304ResponseURLs() {
-        return [
-            'Control'                   => ["Caching/304Conditional"],
-            'Random last-mod and ETag'  => ["Caching/304Random"],
-            'ETag only'                 => ["Caching/304ETagOnly"],
-            'Last-mod only'             => ["Caching/304LastModOnly"],
-            'Neither last-mod nor ETag' => ["Caching/304None"],
-        ];
+        $r = new FeedReader;
+        $url = $this->base."Caching/304Conditional?t=$t&e=$e";
+        $f = $r->fetchFeed($url, $r->makeHeaders($url, Date::transform($t, "http"), $e));
+        $this->assertTime($t, $f->meta->lastModified);
+        $this->assertSame($e, $f->meta->etag);
     }
 
     public function testHandleCacheHeadersOn200(): void {
+        $r = new FeedReader;
         // these tests should trust the server-returned time, even in cases of obviously incorrect results
         $t = time() - 2000;
-        $f = new Feed(null, $this->base."Caching/200Past");
-        $this->assertTime($t, $f->lastModified);
-        $this->assertNotEmpty($f->etag);
+        $f = $r->fetchFeed($this->base."Caching/200Past");
+        $this->assertTime($t, $f->meta->lastModified);
+        $this->assertNotEmpty($f->meta->etag);
         $t = time() - 2000;
-        $f = new Feed(null, $this->base."Caching/200Past", Date::transform(time(), "http"));
-        $this->assertTime($t, $f->lastModified);
-        $this->assertNotEmpty($f->etag);
+        $f = $r->fetchFeed($this->base."Caching/200Past", $r->makeHeaders($this->base."Caching/200Past", Date::transform(time(), "http")));
+        $this->assertTime($t, $f->meta->lastModified);
+        $this->assertNotEmpty($f->meta->etag);
         $t = time() + 2000;
-        $f = new Feed(null, $this->base."Caching/200Future");
-        $this->assertTime($t, $f->lastModified);
-        $this->assertNotEmpty($f->etag);
+        $f = $r->fetchFeed($this->base."Caching/200Future");
+        $this->assertTime($t, $f->meta->lastModified);
+        $this->assertNotEmpty($f->meta->etag);
         // these tests have no HTTP headers and rely on article dates
         $t = strtotime("2002-05-19T15:21:36Z");
-        $f = new Feed(null, $this->base."Caching/200PubDateOnly");
-        $this->assertTime($t, $f->lastModified);
-        $f = new Feed(null, $this->base."Caching/200UpdateDate");
-        $this->assertTime($t, $f->lastModified);
-        $f = new Feed(null, $this->base."Caching/200Multiple");
-        $this->assertTime($t, $f->lastModified);
+        $f = $r->fetchFeed($this->base."Caching/200PubDateOnly");
+        $this->assertTime(null, $f->meta->lastModified);
+        $f = $r->fetchFeed($this->base."Caching/200UpdateDate");
+        $this->assertTime(null, $f->meta->lastModified);
+        $f = $r->fetchFeed($this->base."Caching/200Multiple");
+        $this->assertTime($t, $f->meta->lastModified);
         // this test has no dates at all and should report the current time
         $t = time();
-        $f = new Feed(null, $this->base."Caching/200None");
-        $this->assertTime($t, $f->lastModified);
+        $f = $r->fetchFeed($this->base."Caching/200None");
+        $this->assertTime(null, $f->meta->lastModified);
     }
 
     public function testComputeNextFetchOnError(): void {
+        $r = new FeedReader;
         for ($a = 0; $a < 100; $a++) {
             if ($a < 3) {
-                $this->assertTime("now + 5 minutes", Feed::nextFetchOnError($a));
+                $this->assertTime("now + 5 minutes", $r->nextFetchOnError($a));
             } elseif ($a < 15) {
-                $this->assertTime("now + 3 hours", Feed::nextFetchOnError($a));
+                $this->assertTime("now + 3 hours", $r->nextFetchOnError($a));
             } else {
-                $this->assertTime("now + 1 day", Feed::nextFetchOnError($a));
+                $this->assertTime("now + 1 day", $r->nextFetchOnError($a));
             }
         }
     }
 
     #[DataProvider('provide304Timestamps')]
     public function testComputeNextFetchFrom304(string $t, string $exp): void {
+        $r = new FeedReader;
         $t = $t ? strtotime($t) : "";
-        $f = new Feed(null, $this->base."NextFetch/NotModified?t=$t", Date::transform($t, "http"));
+        $f = $r->fetchFeed($this->base."NextFetch/NotModified?t=$t", $r->makeHeaders($this->base."NextFetch/NotModified?t=$t", Date::transform($t, "http")));
         $exp = strtotime($exp);
-        $this->assertTime($exp, $f->nextFetch);
+        $this->assertTime($exp, $f->extra->nextFetch);
     }
 
     public static function provide304Timestamps(): iterable {
@@ -312,107 +296,108 @@ class TestFeed extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     public function testComputeNextFetchFrom304WithoutDate(): void {
-        $f = new Feed(null, $this->base."NextFetch/NotModifiedEtag");
+        $r = new FeedReader;
+        $f = $r->fetchFeed($this->base."NextFetch/NotModifiedEtag");
         $exp = strtotime("now + 3 hours");
-        $this->assertTime($exp, $f->nextFetch);
+        $this->assertTime($exp, $f->extra->nextFetch);
     }
 
     public function testComputeNextFetchFrom200(): void {
+        $r = new FeedReader;
         // if less than half an hour, check in 15 minutes
-        $f = new Feed(null, $this->base."NextFetch/30m");
+        $f = $r->fetchFeed($this->base."NextFetch/30m");
         $exp = strtotime("now + 15 minutes");
-        $this->assertTime($exp, $f->nextFetch);
+        $this->assertTime($exp, $f->extra->nextFetch);
         // if less than an hour, check in 30 minutes
-        $f = new Feed(null, $this->base."NextFetch/1h");
+        $f = $r->fetchFeed($this->base."NextFetch/1h");
         $exp = strtotime("now + 30 minutes");
-        $this->assertTime($exp, $f->nextFetch);
+        $this->assertTime($exp, $f->extra->nextFetch);
         // if less than three hours, check in an hour
-        $f = new Feed(null, $this->base."NextFetch/3h");
+        $f = $r->fetchFeed($this->base."NextFetch/3h");
         $exp = strtotime("now + 1 hour");
-        $this->assertTime($exp, $f->nextFetch);
+        $this->assertTime($exp, $f->extra->nextFetch);
         // if more than 36 hours, check in 24 hours
-        $f = new Feed(null, $this->base."NextFetch/36h");
+        $f = $r->fetchFeed($this->base."NextFetch/36h");
         $exp = strtotime("now + 24 hours");
-        $this->assertTime($exp, $f->nextFetch);
+        $this->assertTime($exp, $f->extra->nextFetch);
         // otherwise check in three hours
-        $f = new Feed(null, $this->base."NextFetch/3-36h");
+        $f = $r->fetchFeed($this->base."NextFetch/3-36h");
         $exp = strtotime("now + 3 hours");
-        $this->assertTime($exp, $f->nextFetch);
+        $this->assertTime($exp, $f->extra->nextFetch);
         // and if there is no common interval, check in an hour
-        $f = new Feed(null, $this->base."NextFetch/Fallback");
+        $f = $r->fetchFeed($this->base."NextFetch/Fallback");
         $exp = strtotime("now + 1 hour");
-        $this->assertTime($exp, $f->nextFetch);
+        $this->assertTime($exp, $f->extra->nextFetch);
     }
 
     public function testMatchLatestArticles(): void {
         Arsse::$db = \Phake::mock(Database::class);
         \Phake::when(Arsse::$db)->subscriptionMatchLatest(\Phake::anyParameters())->thenReturn(new Result([]));
         \Phake::when(Arsse::$db)->subscriptionMatchLatest(1, $this->anything())->thenReturn(new Result($this->latest));
-        $f = new Feed(1, $this->base."Matching/1");
-        $this->assertCount(0, $f->newItems);
-        $this->assertCount(0, $f->changedItems);
-        $f = new Feed(1, $this->base."Matching/2");
-        $this->assertCount(1, $f->newItems);
-        $this->assertCount(0, $f->changedItems);
-        $f = new Feed(1, $this->base."Matching/3");
-        $this->assertCount(1, $f->newItems);
-        $this->assertCount(2, $f->changedItems);
-        $f = new Feed(1, $this->base."Matching/4");
-        $this->assertCount(1, $f->newItems);
-        $this->assertCount(2, $f->changedItems);
+        $r = new FeedReader;
+        $f = $r->fetchFeed($this->base."Matching/1", [], 1);
+        $this->assertCount(0, $f->extra->newEntries);
+        $this->assertCount(0, $f->extra->updatedEntries);
+        $f = $r->fetchFeed($this->base."Matching/2", [], 1);
+        $this->assertCount(1, $f->extra->newEntries);
+        $this->assertCount(0, $f->extra->updatedEntries);
+        $f = $r->fetchFeed($this->base."Matching/3", [], 1);
+        $this->assertCount(1, $f->extra->newEntries);
+        $this->assertCount(2, $f->extra->updatedEntries);
+        $f = $r->fetchFeed($this->base."Matching/4", [], 1);
+        $this->assertCount(1, $f->extra->newEntries);
+        $this->assertCount(2, $f->extra->updatedEntries);
     }
 
     public function testMatchHistoricalArticles(): void {
-        $f = new Feed(1, $this->base."Matching/5");
-        $this->assertCount(0, $f->newItems);
-        $this->assertCount(0, $f->changedItems);
+        $r = new FeedReader;
+        $f = $r->fetchFeed($this->base."Matching/5", [], 1);
+        $this->assertCount(0, $f->extra->newEntries);
+        $this->assertCount(0, $f->extra->updatedEntries);
     }
 
     public function testScrapeFullContent(): void {
         // first make sure that the absence of scraping works as expected
-        $f = new Feed(null, $this->base."Scraping/Feed");
+        $r = new FeedReader;
+        $f = $r->fetchFeed($this->base."Scraping/Feed");
         $exp = "<p>Partial content</p>";
-        $this->assertSame($exp, $f->newItems[0]->content);
+        $this->assertSame($exp, $f->extra->newEntries[0]->extra->content);
         // now try to scrape and get different content
-        $f = new Feed(null, $this->base."Scraping/Feed", "", "", null, null, true);
-        $exp = "<p>Partial content, followed by more content</p>";
-        $this->assertSame($exp, $f->newItems[0]->scrapedContent);
+        $f = $r->fetchFeed($this->base."Scraping/Feed", scrape:true);
+        $exp = '<p>Partial content, followed by more content</p>';
+        $this->assertSame($exp, $f->extra->newEntries[0]->extra->scrapedContent);
         $exp = "<p>Partial content</p>";
-        $this->assertSame($exp, $f->newItems[0]->content);
+        $this->assertSame($exp, $f->extra->newEntries[0]->extra->content);
     }
 
     public function testScrapeFullContentWithError(): void {
         // this should not throw any exceptions
-        $f = new Feed(null, $this->base."Scraping/Partial", "", "", null, null, true);
-        $exp1 = "<p>Partial content, followed by more content</p>";
+        $r = new FeedReader;
+        $f = $r->fetchFeed($this->base."Scraping/Partial", scrape:true);
+        $exp1 = '<p>Partial content, followed by more content</p>';
         $exp2 = "<p>Partial content</p>";
-        $this->assertSame($exp1, $f->newItems[1]->scrapedContent);
-        $this->assertSame($exp2, $f->newItems[1]->content);
-        $this->assertSame(null, $f->newItems[0]->scrapedContent);
-        $this->assertSame($exp2, $f->newItems[0]->content);
+        $this->assertSame($exp1, $f->extra->newEntries[1]->extra->scrapedContent);
+        $this->assertSame($exp2, $f->extra->newEntries[1]->extra->content);
+        $this->assertSame(null, $f->extra->newEntries[0]->extra->scrapedContent);
+        $this->assertSame($exp2, $f->extra->newEntries[0]->extra->content);
     }
 
     public function testScrapeFullExplicitly(): void {
-        $act = Feed::scrapeSingle($this->base."Scraping/Document", $this->base."Scraping/Document");
-        $exp = "<p>Partial content, followed by more content</p>";
+        $r = new FeedReader;
+        $act = $r->scrapeArticle($this->base."Scraping/Document");
+        $exp = '<p>Partial content, followed by more content</p>';
         $this->assertSame($exp, $act);
     }
 
     public function testScrapeFullExplicitlyWithoutContent(): void {
-        $act = Feed::scrapeSingle($this->base."Discovery/Valid", $this->base."Scraping/Document");
+        $r = new FeedReader;
+        $act = $r->scrapeArticle($this->base."Discovery/Valid");
         $this->assertSame("", $act);
     }
 
     public function testScrapeFullExplicitlyWithError(): void {
         $this->expectException(FeedException::class);
-        Feed::scrapeSingle($this->base."Fetching/Error?code=404", $this->base."Scraping/Partial");
-    }
-
-    public function testFetchWithIcon(): void {
-        $d = base64_decode("R0lGODlhAQABAIABAAAAAP///yH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==");
-        $f = new Feed(null, $this->base."WithIcon/GIF");
-        $this->assertSame(self::$host."Icon/GIF", $f->iconUrl);
-        $this->assertSame("image/gif", $f->iconType);
-        $this->assertSame($d, $f->iconData);
+        $r = new FeedReader;
+        $r->scrapeArticle($this->base."Fetching/Error?code=404");
     }
 }

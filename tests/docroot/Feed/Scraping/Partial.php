@@ -8,7 +8,7 @@
     <description>Example newsfeed title</description>
 
     <item>
-        <guid>http://localhost:50034/Fetching/Error?code=404</guid>
+        <guid>http://localhost:50034/Feed/Fetching/Error?code=404</guid>
         <title>Missing article</title>
         <description>Partial content</description>
     </item>

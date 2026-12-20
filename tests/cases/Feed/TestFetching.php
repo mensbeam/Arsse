@@ -9,13 +9,15 @@ declare(strict_types=1);
 namespace JKingWeb\Arsse\TestCase\Feed;
 
 use JKingWeb\Arsse\Arsse;
-use JKingWeb\Arsse\Feed;
+use JKingWeb\Arsse\Database;
+use JKingWeb\Arsse\Db\Transaction;
+use JKingWeb\Arsse\FeedReader;
 use JKingWeb\Arsse\Misc\URL;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 
 #[Group('slow')]
-#[CoversClass(\JKingWeb\Arsse\Feed::class)]
+#[CoversClass(FeedReader::class)]
 class TestFetching extends \JKingWeb\Arsse\Test\AbstractTest {
     protected static $host = "http://localhost:50034/";
     protected $base = "";
@@ -31,93 +33,109 @@ class TestFetching extends \JKingWeb\Arsse\Test\AbstractTest {
         $this->base = self::$host."Feed/";
         parent::setUp();
         self::setConf();
+        Arsse::$db = \Phake::mock(Database::class);
+        $tr = \Phake::mock(Transaction::class);
+        \Phake::when(Arsse::$db)->begin()->thenReturn($tr);
     }
 
     public function testHandle400(): void {
         $this->assertException("transmissionError", "Feed");
-        new Feed(null, $this->base."Fetching/Error?code=400");
+        $r = new FeedReader;
+        $r->fetchFeed($this->base."Fetching/Error?code=400");
     }
 
     public function testHandle401(): void {
         $this->assertException("unauthorized", "Feed");
-        new Feed(null, $this->base."Fetching/Error?code=401");
+        $r = new FeedReader;
+        $r->fetchFeed($this->base."Fetching/Error?code=401");
     }
 
     public function testHandle403(): void {
         $this->assertException("forbidden", "Feed");
-        new Feed(null, $this->base."Fetching/Error?code=403");
+        $r = new FeedReader;
+        $r->fetchFeed($this->base."Fetching/Error?code=403");
     }
 
     public function testHandle404(): void {
         $this->assertException("invalidUrl", "Feed");
-        new Feed(null, $this->base."Fetching/Error?code=404");
+        $r = new FeedReader;
+        $r->fetchFeed($this->base."Fetching/Error?code=404");
     }
 
     public function testHandle500(): void {
         $this->assertException("transmissionError", "Feed");
-        new Feed(null, $this->base."Fetching/Error?code=500");
+        $r = new FeedReader;
+        $r->fetchFeed($this->base."Fetching/Error?code=500");
     }
 
     public function testHandleARedirectLoop(): void {
         $this->assertException("maxRedirect", "Feed");
-        new Feed(null, $this->base."Fetching/EndlessLoop?i=0");
+        $r = new FeedReader;
+        $r->fetchFeed($this->base."Fetching/EndlessLoop?i=0");
     }
 
     public function testHandleAnOverlyLargeFeed(): void {
-        $this->markTestIncomplete("The nicolus/picofeed library does not implement miniflux/picofeed's max-size setting");
         Arsse::$conf->fetchSizeLimit = 512;
         $this->assertException("maxSize", "Feed");
-        new Feed(null, $this->base."Fetching/TooLarge");
+        $r = new FeedReader;
+        $r->fetchFeed($this->base."Fetching/TooLarge");
     }
 
     public function testHandleACertificateError(): void {
         $this->assertException("invalidCertificate", "Feed");
-        new Feed(null, "https://localhost:50034/");
+        $r = new FeedReader();
+        $r->fetchFeed("https://localhost:50034/");
     }
 
     public function testHandleATimeout(): void {
-        Arsse::$conf->fetchTimeout = 1;
+        Arsse::$conf->fetchTimeout = 0.1;
         $this->assertException("timeout", "Feed");
-        new Feed(null, $this->base."Fetching/Timeout");
+        $r = new FeedReader();
+        $r->fetchFeed($this->base."Fetching/Timeout");
     }
 
     public function testFetchWithCustomUserAgent(): void {
         $exp = "Custom";
-        $f = new Feed(null, $this->base."Fetching/UserAgent", "", "", $exp);
-        $this->assertSame($exp, $f->title);
-        $this->assertSame("<p>Partial content</p>", $f->items[0]->content);
+        $r = new FeedReader;
+        $f = $r->fetchFeed($this->base."Fetching/UserAgent", $r->makeHeaders($this->base."Fetching/UserAgent", "", "", $exp));
+        $this->assertSame($exp, $f->title->plain);
+        $this->assertSame("Partial content", $f->entries[0]->content->plain);
         // Scraping should also use the custom UA
-        $f = new Feed(null, $this->base."Fetching/UserAgent", "", "", "Custom", null, true);
-        $this->assertSame($exp, $f->title);
-        $this->assertSame($exp, $f->items[0]->scrapedContent);
+        $exp = 'Custom';
+        $f = $r->fetchFeed($this->base."Fetching/UserAgent", $r->makeHeaders($this->base."Fetching/UserAgent", "", "", "Custom"), null, true);
+        $this->assertSame("Custom", $f->extra->title);
+        $this->assertSame($exp, $f->entries[0]->extra->scrapedContent);
         // Explicit scraping should, too
-        $this->assertSame($exp, Feed::scrapeSingle($this->base."Scraping/UserAgent", $this->base."Fetching/UserAgent", $exp, null));
+        $this->assertSame($exp, $r->scrapeArticle($this->base."Scraping/UserAgent", $r->makeHeaders($this->base."Fetching/UserAgent", "", "", "Custom")));
     }
 
     public function testFetchWithCookie(): void {
         $exp = '{"a":"b","c":"d"}';
         $in = "a=b; c=d";
-        $f = new Feed(null, $this->base."Fetching/Cookie", "", "", null, $in);
-        $this->assertSame($exp, $f->title);
-        $this->assertSame("<p>Partial content</p>", $f->items[0]->content);
+        $r = new FeedReader;
+        $f = $r->fetchFeed($this->base."Fetching/Cookie", $r->makeHeaders($this->base."Fetching/Cookie", "", "", null, $in));
+        $this->assertSame($exp, $f->extra->title);
+        $this->assertSame("<p>Partial content</p>", $f->entries[0]->extra->content);
         // Scraping should also use the cookie
-        $f = new Feed(null, $this->base."Fetching/Cookie", "", "", null, $in, true);
-        $this->assertSame($exp, $f->title);
-        $this->assertSame(htmlspecialchars($exp), $f->items[0]->scrapedContent);
+        $f = $r->fetchFeed($this->base."Fetching/Cookie", $r->makeHeaders($this->base."Fetching/Cookie", "", "", null, $in), null, true);
+        $this->assertSame($exp, $f->extra->title);
+        $this->assertSame($exp, $f->entries[0]->extra->scrapedContent);
         // Explicit scraping should, too
-        $this->assertSame(htmlspecialchars($exp), Feed::scrapeSingle($this->base."Scraping/Cookie", $this->base."Fetching/Cookie", null, $in));
+        $this->assertSame($exp, $r->scrapeArticle($this->base."Scraping/Cookie", $r->makeHeaders($this->base."Scraping/Cookie", "", "", null, $in)));
     }
 
     public function testFetchWithCredentials(): void {
         $url = URL::normalize($this->base."Scraping/FeedPW", "user", "pass");
-        $f = new Feed(null, $url, "", "", null, "a=b; c=d");
-        $this->assertSame('Test feed', $f->title);
-        $this->assertSame("<p>Partial content</p>", $f->items[0]->content);
+        $r = new FeedReader;
+        $f = $r->fetchFeed($url, $r->makeHeaders($url, "", "", null, "a=b; c=d"));
+        $this->assertSame('Test feed', $f->extra->title);
+        $this->assertSame("<p>Partial content</p>", $f->entries[0]->extra->content);
         // Scraping should also use the credentials
-        $f = new Feed(null, $url, "", "", null, "a=b; c=d", true);
-        $this->assertSame('Test feed', $f->title);
-        $this->assertSame("<p>Partial content, followed by more content</p>", $f->items[0]->scrapedContent);
+        $f = $r->fetchFeed($url, $r->makeHeaders($url, "", "", null, "a=b; c=d"), null, true);
+        $this->assertSame('Test feed', $f->extra->title);
+        $exp = '<p>Partial content, followed by more content</p>';
+        $this->assertSame($exp, $f->entries[0]->extra->scrapedContent);
         // Explicit scraping should, too
-        $this->assertSame("<p>Partial content, followed by more content</p>", Feed::scrapeSingle($this->base."Scraping/DocumentPW", $url));
+        $this->assertSame($exp, $r->scrapeArticle($this->base."Scraping/DocumentPW", $r->makeHeaders($url, "", "", null, "a=b; c=d")));
     }
 }
