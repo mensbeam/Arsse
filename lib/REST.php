@@ -28,27 +28,27 @@ class REST {
         ],
         'ncn' => [ // Nextcloud News version enumerator
             'match' => '/index.php/apps/news/api',
-            'strip' => '/index.php/apps/news/api',
+            'strip' => '/index.php/apps/news',
             'class' => REST\NextcloudNews\Versions::class,
         ],
         'ncn_ocs' => [ // Nextcloud user metadata  https://docs.nextcloud.com/server/latest/developer_manual/client_apis/OCS/ocs-api-overview.html#user-metadata
             'match' => '/ocs/v1.php/cloud/users/',
-            'strip' => '/ocs/v1.php/cloud/users/',
+            'strip' => '/ocs/v1.php/cloud/users',
             'class' => REST\NextcloudNews\OCS::class,
         ],
         'ttrss_api' => [ // Tiny Tiny RSS  https://tt-rss.org/ApiReference/
             'match' => '/tt-rss/api',
-            'strip' => '/tt-rss/api',
+            'strip' => '/tt-rss',
             'class' => REST\TinyTinyRSS\API::class,
         ],
         'ttrss_icon' => [ // Tiny Tiny RSS feed icons
             'match' => '/tt-rss/feed-icons/',
-            'strip' => '/tt-rss/feed-icons/',
+            'strip' => '/tt-rss/feed-icons',
             'class' => REST\TinyTinyRSS\Icon::class,
         ],
         'fever' => [ // Fever  https://web.archive.org/web/20161217042229/https://feedafever.com/api
             'match' => '/fever/',
-            'strip' => '/fever/',
+            'strip' => '/fever',
             'class' => REST\Fever\API::class,
         ],
         'miniflux' => [ // Miniflux  https://miniflux.app/docs/api.html
@@ -73,7 +73,7 @@ class REST {
         ],
         'freshrss-auth' => [ // User authentication for FreshRSS
             'match' => '/api/greader.php/accounts/ClientLogin',
-            'strip' => '/api/greader.php/accounts/ClientLogin',
+            'strip' => '/api/greader.php/accounts',
             'class' => REST\Reader\Auth::class,
         ],
         'feedhq' => [ // Google Reader as implemented by FeedHQ  https://feedhq.readthedocs.io/en/latest/api/index.html
@@ -83,7 +83,7 @@ class REST {
         ],
         'feedhq-auth' => [ // User authentication for FeedHQ
             'match' => '/accounts/ClientLogin',
-            'strip' => '/accounts/ClientLogin',
+            'strip' => '/accounts',
             'class' => REST\Reader\Auth::class,
         ],
         // Other candidates:
@@ -160,7 +160,8 @@ class REST {
                 } elseif ($strip === "") {
                     $target = preg_replace("<^/+(?=/)>", "", $url);
                 } else {
-                    throw new \Exception("Not implemented"); // @codeCoverageIgnore
+                    $pattern = "<^".str_replace("/", "/+", $strip)."(/(?=/))?>D";
+                    $target = preg_replace($pattern, "", $url);
                 }
                 // return the API name, stripped URL, and API class name
                 return [$id, $target, $class];

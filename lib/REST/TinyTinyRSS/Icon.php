@@ -25,7 +25,7 @@ class Icon extends \JKingWeb\Arsse\REST\AbstractHandler {
         if ($req->getMethod() !== "GET") {
             // only GET requests are allowed
             return HTTP::respEmpty(405, ['Allow' => "GET"]);
-        } elseif (!preg_match("<^(\d+)\.ico$>D", $req->getRequestTarget(), $match) || !((int) $match[1])) {
+        } elseif (!preg_match("<^/(\d+)\.ico$>D", $req->getRequestTarget(), $match) || !((int) $match[1])) {
             return HTTP::respEmpty(404);
         }
         try {

@@ -392,7 +392,7 @@ class TestV1_2 extends \JKingWeb\Arsse\Test\AbstractTest {
         $this->assertMessage($exp, $this->req("PUT", "/folders/1", '<data/>', ['Content-Type' => "application/xml"]));
         $exp = self::error(400, "ParseError");
         $this->assertMessage($exp, $this->req("PUT", "/folders/1", '<data/>'));
-        $this->assertMessage($exp, $this->req("PUT", "/folders/1", '<data/>', ['Content-Type' => null]));
+        $this->assertMessage($exp, $this->req("PUT", "/folders/1", '<data/>', ['Content-Type' => ""]));
     }
 
     #[DataProvider("provideOptionsRequests")]

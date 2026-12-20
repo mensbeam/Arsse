@@ -119,7 +119,7 @@ class OCS extends \JKingWeb\Arsse\REST\AbstractHandler {
         }
         // get the request path only; this is assumed to already be normalized
         //   and will contain the user ID
-        $target = parse_url($req->getRequestTarget())['path'] ?? "";
+        $target = ltrim(parse_url($req->getRequestTarget())['path'] ?? "/", "/");
         // perform content negotiation; we'll prefer JSON if the client doesn't care, but for backwards compatibility we must use XML if the client expresses no preference at all
         $type = MimeType::negotiate(self::TYPES, $req->getHeaderLine("Accept")) ?? "application/xml";
         // only administrators can view users other than themselves

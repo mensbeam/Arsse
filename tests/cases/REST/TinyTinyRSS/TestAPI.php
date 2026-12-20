@@ -156,9 +156,9 @@ LONG_STRING;
         $this->h = new API;
     }
 
-    protected function req($data, string $method = "POST", string $target = "", ?string $strData = null, ?string $user = null): ResponseInterface {
+    protected function req($data, string $method = "POST", string $target = "/api", ?string $strData = null, ?string $user = null): ResponseInterface {
         Arsse::$user->id = self::$userId;
-        $prefix = "/tt-rss/api";
+        $prefix = "/tt-rss";
         $url = $prefix.$target;
         $body = $strData ?? json_encode($data);
         $req = $this->serverRequest($method, $url, $prefix, [], ['HTTP_CONTENT_TYPE' => "application/x-www-form-urlencoded"], $body, "application/json", [], $user);
@@ -166,7 +166,7 @@ LONG_STRING;
     }
 
     protected function reqAuth($data, $user): ResponseInterface {
-        return $this->req($data, "POST", "", null, $user);
+        return $this->req($data, "POST", "/api", null, $user);
     }
 
     protected static function respGood($content = null, $seq = 0): ResponseInterface {
@@ -188,11 +188,11 @@ LONG_STRING;
 
     public function testHandleInvalidPaths(): void {
         $exp = self::respErr("MALFORMED_INPUT", [], null);
-        $this->assertMessage($exp, $this->req(null, "POST", "", ""));
-        $this->assertMessage($exp, $this->req(null, "POST", "/", ""));
-        $this->assertMessage($exp, $this->req(null, "POST", "/index.php", ""));
+        $this->assertMessage($exp, $this->req(null, "POST", "/api", ""));
+        $this->assertMessage($exp, $this->req(null, "POST", "/api/", ""));
+        $this->assertMessage($exp, $this->req(null, "POST", "/api/index.php", ""));
         $exp = HTTP::respEmpty(404);
-        $this->assertMessage($exp, $this->req(null, "POST", "/bad/path", ""));
+        $this->assertMessage($exp, $this->req(null, "POST", "/api/bad/path", ""));
     }
 
     public function testHandleOptionsRequest(): void {
@@ -200,13 +200,13 @@ LONG_STRING;
             'Allow'  => "POST",
             'Accept' => "application/json, text/json",
         ]));
-        $this->assertMessage($exp, $this->req(null, "OPTIONS", "", ""));
+        $this->assertMessage($exp, $this->req(null, "OPTIONS", "/api", ""));
     }
 
     public function testHandleInvalidData(): void {
         $exp = self::respErr("MALFORMED_INPUT", [], null);
-        $this->assertMessage($exp, $this->req(null, "POST", "", "This is not valid JSON data"));
-        $this->assertMessage($exp, $this->req(null, "POST", "", "")); // lack of data is also an error
+        $this->assertMessage($exp, $this->req(null, "POST", "/api", "This is not valid JSON data"));
+        $this->assertMessage($exp, $this->req(null, "POST", "/api", "")); // lack of data is also an error
     }
 
     #[DataProvider("provideLoginRequests")]

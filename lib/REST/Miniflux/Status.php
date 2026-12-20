@@ -13,7 +13,7 @@ use Psr\Http\Message\ResponseInterface;
 
 class Status extends \JKingWeb\Arsse\REST\AbstractHandler {
     public function dispatch(ServerRequestInterface $req): ResponseInterface {
-        $target = parse_url($req->getRequestTarget())['path'] ?? "";
+        $target = parse_url($req->getRequestTarget())['path'] ?? "/";
         if (!in_array($target, ["/version", "/healthcheck"])) {
             return HTTP::respEmpty(404);
         }

@@ -93,7 +93,7 @@ class API extends \JKingWeb\Arsse\REST\AbstractHandler {
     ];
 
     public function dispatch(ServerRequestInterface $req): ResponseInterface {
-        if (!preg_match("<^(?:/(?:index\.php)?)?$>D", $req->getRequestTarget())) {
+        if (!preg_match("<^/api(?:/(?:index\.php)?)?$>D", $req->getRequestTarget())) {
             // reject paths other than the index
             return HTTP::respEmpty(404);
         }
@@ -115,7 +115,7 @@ class API extends \JKingWeb\Arsse\REST\AbstractHandler {
                 // normalize input
                 try {
                     $data['seq'] = isset($data['seq']) ? $data['seq'] : 0;
-                    $data = $this->normalizeInput($data, self::VALID_INPUT, "unix");
+                    $data = $this->normalizeInput($data);
                 } catch (ExceptionType $e) {
                     throw new Exception("INCORRECT_USAGE");
                 }

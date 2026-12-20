@@ -382,7 +382,7 @@ class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
 
     public function dispatch(ServerRequestInterface $req): ResponseInterface {
         // get the request path only; this is assumed to already be normalized
-        $target = parse_url($req->getRequestTarget(), \PHP_URL_PATH) ?? "";
+        $target = parse_url($req->getRequestTarget(), \PHP_URL_PATH) ?? "/";
         $method = $req->getMethod();
         // handle HTTP OPTIONS requests
         if ($method === "OPTIONS") {

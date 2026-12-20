@@ -147,8 +147,8 @@ class TestAPI extends \JKingWeb\Arsse\Test\AbstractTest {
         return $value;
     }
 
-    protected function req($dataGet, $dataPost = "", string $method = "POST", ?string $type = null, string $target = "", ?string $user = null): ResponseInterface {
-        $prefix = "/fever/";
+    protected function req($dataGet, $dataPost = "", string $method = "POST", ?string $type = null, string $target = "/", ?string $user = null): ResponseInterface {
+        $prefix = "/fever";
         $url = $prefix.$target;
         $type = $type ?? "application/x-www-form-urlencoded";
         return $this->hMock->dispatch($this->serverRequest($method, $url, $prefix, [], [], $dataPost, $type, $dataGet, $user));
@@ -186,7 +186,7 @@ class TestAPI extends \JKingWeb\Arsse\Test\AbstractTest {
         \Phake::when($this->hMock)->processRequest(\Phake::anyParameters())->thenReturnCallback(function($out, $G, $P) {
             return $out;
         });
-        $this->assertMessage($exp, $this->req($dataGet, $dataPost, "POST", null, "", $httpUser));
+        $this->assertMessage($exp, $this->req($dataGet, $dataPost, "POST", null, "/", $httpUser));
     }
 
     public static function provideTokenAuthenticationRequests(): iterable {

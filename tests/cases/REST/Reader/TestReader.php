@@ -119,7 +119,7 @@ abstract class TestReader extends \JKingWeb\Arsse\Test\AbstractTest {
         // confirm that the user name is not currently set
         $this->assertNull(Arsse::$user->id);
         // perform the test
-        $req = $this->serverRequest("GET", "/api/greader.php/reader/api/0/token", "/api/greader.php/reader/api/0", ['Authorization' => $authorization], [], null, "", [], $basicAuthResult);
+        $req = $this->serverRequest("GET", "/api/greader.php/reader/api/0/token", "/api/greader.php/reader/api/0", ['Authorization' => $authorization ?? ""], [], null, "", [], $basicAuthResult);
         Arsse::$conf->userSessionEnforced = $sessionEnforced;
         $act = $this->h->dispatch($req);
         $this->assertMessage($exp, $act);

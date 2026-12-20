@@ -15,7 +15,7 @@ class Versions implements \JKingWeb\Arsse\REST\Handler {
     use Common;
 
     public function dispatch(ServerRequestInterface $req): ResponseInterface {
-        if (!preg_match("<^/?$>D", $req->getRequestTarget())) {
+        if (!preg_match("<^/api/?$>D", $req->getRequestTarget())) {
             // if the request path is more than an empty string or a slash, the client is probably trying a version we don't support
             return self::error(404, "404");
         }
