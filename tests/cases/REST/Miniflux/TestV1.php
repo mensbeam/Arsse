@@ -295,7 +295,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
         self::clearData();
         $discovered = [
             ['title' => "Feed", 'type' => "rss", 'url' => "http://localhost:50034/Feed/Discovery/Feed"],
-            ['title' => "Feed", 'type' => "rss", 'url' => "http://localhost:50034/Feed/Discovery/Missing"],
+            ['title' => "404",  'type' => "rss", 'url' => "http://localhost:50034/Feed/Discovery/Missing"],
         ];
         return [
             ["http://localhost:50034/Feed/Discovery/Valid",   HTTP::respJson($discovered)],
