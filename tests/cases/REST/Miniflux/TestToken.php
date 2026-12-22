@@ -12,6 +12,7 @@ use JKingWeb\Arsse\Database;
 use JKingWeb\Arsse\Db\Transaction;
 use JKingWeb\Arsse\REST\Miniflux\Token;
 use JKingWeb\Arsse\Test\Result;
+use Phake\IMock;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(\JKingWeb\Arsse\REST\Miniflux\Token::class)]
@@ -19,8 +20,8 @@ class TestToken extends \JKingWeb\Arsse\Test\AbstractTest {
     protected const NOW = "2020-12-09T22:35:10.023419Z";
     protected const TOKEN = "Tk2o9YubmZIL2fm2w8Z4KlDEQJz532fNSOcTG0s2_xc=";
 
-    protected $transaction;
-    protected $h;
+    protected Transaction|IMock $transaction;
+    protected Token|IMock $h;
 
     public function setUp(): void {
         parent::setUp();
@@ -33,7 +34,7 @@ class TestToken extends \JKingWeb\Arsse\Test\AbstractTest {
         $this->h = new Token;
     }
 
-    protected static function v($value) {
+    protected static function v(mixed $value): mixed {
         return $value;
     }
 
@@ -41,6 +42,7 @@ class TestToken extends \JKingWeb\Arsse\Test\AbstractTest {
         \Phake::when(Arsse::$db)->tokenCreate(\Phake::anyParameters())->thenReturn("RANDOM TOKEN");
         $this->assertSame("RANDOM TOKEN", $this->h->tokenGenerate("ook", "Eek"));
         \Phake::verify(Arsse::$db)->tokenCreate("ook", "miniflux.login", \Phake::capture($token), null, "Eek");
+        /** @var string $token */
         $this->assertMatchesRegularExpression("/^[A-Za-z0-9_\-]{43}=$/", $token);
     }
 

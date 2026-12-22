@@ -108,7 +108,7 @@ abstract class TestReader extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideAuthentications")]
-    public function testAuthenticate(?string $basicAuthResult, bool $sessionEnforced, $authorization, ResponseInterface $exp): void {
+    public function testAuthenticate(?string $basicAuthResult, bool $sessionEnforced, ?string $authorization, ResponseInterface $exp): void {
         $user = "john.doe@example.com";
         // set up a mock handler for POST token creation which always succeeds
         $this->h = $this->createPartialMock(Reader::class, ["tokenCreate"]);

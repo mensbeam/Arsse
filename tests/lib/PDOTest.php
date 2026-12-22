@@ -9,7 +9,7 @@ declare(strict_types=1);
 namespace JKingWeb\Arsse\Test;
 
 trait PDOTest {
-    protected static function v($value) {
+    protected static function v(mixed $value): mixed {
         if (!is_array($value)) {
             return $value;
         }

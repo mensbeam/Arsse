@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace JKingWeb\Arsse\TestCase\REST\NextcloudNews;
 
+use JKingWeb\Arsse\AbstractException;
 use JKingWeb\Arsse\Arsse;
 use JKingWeb\Arsse\User;
 use JKingWeb\Arsse\Database;
@@ -18,6 +19,7 @@ use JKingWeb\Arsse\Db\ExceptionInput;
 use JKingWeb\Arsse\Db\Transaction;
 use JKingWeb\Arsse\REST\NextcloudNews\Common;
 use JKingWeb\Arsse\REST\NextcloudNews\V1_2;
+use Phake\IMock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Http\Message\ResponseInterface;
@@ -26,9 +28,9 @@ use Psr\Http\Message\ResponseInterface;
 class TestV1_2 extends \JKingWeb\Arsse\Test\AbstractTest {
     use Common;
 
-    protected $h;
-    protected $transaction;
-    protected $userId;
+    protected V1_2|IMock $h;
+    protected Transaction|IMock $transaction;
+    protected string $userId;
     protected $prefix = "/index.php/apps/news/api/v1-2";
     protected static $feeds = [ // expected sample output of a feed list from the database, and the resultant expected transformation by the REST handler
         'db' => [
@@ -327,7 +329,7 @@ class TestV1_2 extends \JKingWeb\Arsse\Test\AbstractTest {
         $this->h = new V1_2;
     }
 
-    protected static function v($value) {
+    protected static function v(mixed $value): mixed {
         return $value;
     }
 
@@ -355,7 +357,7 @@ class TestV1_2 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideInvalidPaths")]
-    public function testRespondToInvalidPaths($path, $method, $code, $allow = null): void {
+    public function testRespondToInvalidPaths(string $path, string $method, int $code, ?string $allow = null): void {
         $exp = self::error($code, ["$code", $method], $allow ? ['Allow' => $allow] : []);
         $this->assertMessage($exp, $this->req($method, $path));
     }
@@ -427,7 +429,7 @@ class TestV1_2 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideFolderCreations")]
-    public function testAddAFolder(array $input, bool $body, $output, ResponseInterface $exp): void {
+    public function testAddAFolder(array $input, bool $body, int|string|AbstractException $output, ResponseInterface $exp): void {
         if ($output instanceof ExceptionInput) {
             \Phake::when(Arsse::$db)->folderAdd(\Phake::anyParameters())->thenThrow($output);
         } else {
@@ -468,7 +470,7 @@ class TestV1_2 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideFolderRenamings")]
-    public function testRenameAFolder(array $input, int $id, $output, ResponseInterface $exp): void {
+    public function testRenameAFolder(array $input, int $id, bool|string|AbstractException $output, ResponseInterface $exp): void {
         if ($output instanceof ExceptionInput) {
             \Phake::when(Arsse::$db)->folderPropertiesSet(\Phake::anyParameters())->thenThrow($output);
         } else {
@@ -518,7 +520,7 @@ class TestV1_2 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideNewSubscriptions")]
-    public function testAddASubscription(array $input, $id, int $latestEdition, array $output, $moveOutcome, ResponseInterface $exp): void {
+    public function testAddASubscription(array $input, int|AbstractException $id, int $latestEdition, array $output, bool|AbstractException $moveOutcome, ResponseInterface $exp): void {
         if ($id instanceof \Exception) {
             \Phake::when(Arsse::$db)->subscriptionAdd(\Phake::anyParameters())->thenThrow($id);
         } else {
@@ -605,7 +607,7 @@ class TestV1_2 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideSubscriptionMoves")]
-    public function testMoveASubscription(string $url, array $data, $moveOut, ResponseInterface $exp): void {
+    public function testMoveASubscription(string $url, array $data, bool|AbstractException $moveOut, ResponseInterface $exp): void {
         $subject = (int) explode("/", $url)[2];
         if ($moveOut instanceof \Exception) {
             \Phake::when(Arsse::$db)->subscriptionPropertiesSet(\Phake::anyParameters())->thenThrow($moveOut);
@@ -632,7 +634,7 @@ class TestV1_2 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideSubscriptionRenamings")]
-    public function testRenameASubscription(string $url, array $data, $renameOut, ResponseInterface $exp): void {
+    public function testRenameASubscription(string $url, array $data, bool|AbstractException $renameOut, ResponseInterface $exp): void {
         $subject = (int) explode("/", $url)[2];
         if ($renameOut instanceof \Exception) {
             \Phake::when(Arsse::$db)->subscriptionPropertiesSet(\Phake::anyParameters())->thenThrow($renameOut);
@@ -706,7 +708,7 @@ class TestV1_2 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideArticleQueries")]
-    public function testListArticles(string $url, array $in, Context $c, $out, ResponseInterface $exp): void {
+    public function testListArticles(string $url, array $in, Context $c, Result|AbstractException $out, ResponseInterface $exp): void {
         if ($out instanceof \Exception) {
             \Phake::when(Arsse::$db)->articleList(\Phake::anyParameters())->thenThrow($out);
         } else {

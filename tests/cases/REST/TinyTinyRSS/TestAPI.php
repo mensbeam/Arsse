@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace JKingWeb\Arsse\TestCase\REST\TinyTinyRSS;
 
+use JKingWeb\Arsse\AbstractException;
 use JKingWeb\Arsse\Arsse;
 use JKingWeb\Arsse\User;
 use JKingWeb\Arsse\Database;
@@ -18,6 +19,7 @@ use JKingWeb\Arsse\Db\ExceptionInput;
 use JKingWeb\Arsse\Db\Transaction;
 use JKingWeb\Arsse\REST\TinyTinyRSS\API;
 use JKingWeb\Arsse\Feed\Exception as FeedException;
+use Phake\IMock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Http\Message\ResponseInterface;
@@ -27,7 +29,7 @@ use Psr\Http\Message\ResponseInterface;
 class TestAPI extends \JKingWeb\Arsse\Test\AbstractTest {
     protected const NOW = "2020-12-21T23:09:17.189065Z";
 
-    protected $h;
+    protected API|IMock $h;
     protected static $userId = "john.doe@example.com";
     protected $folders = [
         ['id' => 5, 'parent' => 3,    'children' => 0, 'feeds' => 1, 'name' => "Local"],
@@ -103,7 +105,7 @@ class TestAPI extends \JKingWeb\Arsse\Test\AbstractTest {
         ],
     ];
     // text from https://corrigeur.fr/lorem-ipsum-traduction-origine.php
-    protected static $richContent = <<<LONG_STRING
+    protected static string $richContent = <<<LONG_STRING
 <section>
     <p>
         <b>Pour</b> vous faire mieux
@@ -126,7 +128,7 @@ class TestAPI extends \JKingWeb\Arsse\Test\AbstractTest {
 </section>
 LONG_STRING;
 
-    protected static function v($value) {
+    protected static function v(mixed $value): mixed {
         return $value;
     }
 
@@ -156,7 +158,7 @@ LONG_STRING;
         $this->h = new API;
     }
 
-    protected function req($data, string $method = "POST", string $target = "/api", ?string $strData = null, ?string $user = null): ResponseInterface {
+    protected function req(mixed $data, string $method = "POST", string $target = "/api", ?string $strData = null, ?string $user = null): ResponseInterface {
         Arsse::$user->id = self::$userId;
         $prefix = "/tt-rss";
         $url = $prefix.$target;
@@ -165,7 +167,7 @@ LONG_STRING;
         return $this->h->dispatch($req);
     }
 
-    protected function reqAuth($data, $user): ResponseInterface {
+    protected function reqAuth(mixed $data, ?string $user): ResponseInterface {
         return $this->req($data, "POST", "/api", null, $user);
     }
 
@@ -210,7 +212,7 @@ LONG_STRING;
     }
 
     #[DataProvider("provideLoginRequests")]
-    public function testLogIn(array $conf, $httpUser, array $data, $sessions): void {
+    public function testLogIn(array $conf, ?string $httpUser, array $data, mixed $sessions): void {
         self::$userId = null;
         self::setConf($conf);
         \Phake::when(Arsse::$user)->auth(\Phake::anyParameters())->thenReturn(false);
@@ -244,7 +246,7 @@ LONG_STRING;
     }
 
     #[DataProvider("provideResumeRequests")]
-    public function testValidateASession(array $conf, $httpUser, string $data, $result): void {
+    public function testValidateASession(array $conf, ?string $httpUser, string $data, mixed $result): void {
         self::$userId = null;
         self::setConf($conf);
         \Phake::when(Arsse::$db)->sessionResume("PriestsOfSyrinx")->thenReturn([
@@ -526,6 +528,7 @@ LONG_STRING;
                 [$fullHttp, "",    $sidBad,  $http401],
             ];
         }
+        return [];
     }
 
     public function testHandleGenericError(): void {
@@ -596,7 +599,7 @@ LONG_STRING;
     }
 
     #[DataProvider("provideCategoryAdditions")]
-    public function testAddACategory(array $in, array $data, $out, ResponseInterface $exp): void {
+    public function testAddACategory(array $in, array $data, int|AbstractException $out, ResponseInterface $exp): void {
         $in = array_merge(['op' => "addCategory", 'sid' => "PriestsOfSyrinx"], $in);
         $action = ($out instanceof \Exception) ? "thenThrow" : "thenReturn";
         \Phake::when(Arsse::$db)->folderAdd(\Phake::anyParameters())->$action($out);
@@ -628,7 +631,7 @@ LONG_STRING;
     }
 
     #[DataProvider("provideCategoryRemovals")]
-    public function testRemoveACategory(array $in, ?int $data, $out, ResponseInterface $exp): void {
+    public function testRemoveACategory(array $in, ?int $data, bool|AbstractException|null $out, ResponseInterface $exp): void {
         $in = array_merge(['op' => "removeCategory", 'sid' => "PriestsOfSyrinx"], $in);
         $action = ($out instanceof \Exception) ? "thenThrow" : "thenReturn";
         \Phake::when(Arsse::$db)->folderRemove(\Phake::anyParameters())->$action($out);
@@ -648,7 +651,7 @@ LONG_STRING;
     }
 
     #[DataProvider("provideCategoryMoves")]
-    public function testMoveACategory(array $in, array $data, $out, ResponseInterface $exp): void {
+    public function testMoveACategory(array $in, array $data, bool|AbstractException|null $out, ResponseInterface $exp): void {
         $in = array_merge(['op' => "moveCategory", 'sid' => "PriestsOfSyrinx"], $in);
         $action = ($out instanceof \Exception) ? "thenThrow" : "thenReturn";
         \Phake::when(Arsse::$db)->folderPropertiesSet(\Phake::anyParameters())->$action($out);
@@ -675,7 +678,7 @@ LONG_STRING;
     }
 
     #[DataProvider("provideCategoryRenamings")]
-    public function testRenameACategory(array $in, ?array $data, $out, ResponseInterface $exp): void {
+    public function testRenameACategory(array $in, ?array $data, bool|AbstractException|null $out, ResponseInterface $exp): void {
         $in = array_merge(['op' => "renameCategory", 'sid' => "PriestsOfSyrinx"], $in);
         $action = ($out instanceof \Exception) ? "thenThrow" : "thenReturn";
         \Phake::when(Arsse::$db)->folderPropertiesSet(\Phake::anyParameters())->$action($out);
@@ -702,7 +705,7 @@ LONG_STRING;
     }
 
     #[DataProvider("provideFeedSubscriptions")]
-    public function testAddASubscription(array $in, ?array $data, $out, ResponseInterface $exp): void {
+    public function testAddASubscription(array $in, ?array $data, int|AbstractException|null $out, ResponseInterface $exp): void {
         $in = array_merge(['op' => "subscribeToFeed", 'sid' => "PriestsOfSyrinx"], $in);
         $action = ($out instanceof \Exception) ? "thenThrow" : "thenReturn";
         $list = [
@@ -748,7 +751,7 @@ LONG_STRING;
     }
 
     #[DataProvider("provideFeedUnsubscriptions")]
-    public function testRemoveASubscription(array $in, ?array $data, $out, ResponseInterface $exp): void {
+    public function testRemoveASubscription(array $in, ?array $data, bool|AbstractException $out, ResponseInterface $exp): void {
         $in = array_merge(['op' => "unsubscribeFeed", 'sid' => "PriestsOfSyrinx"], $in);
         $action = ($out instanceof \Exception) ? "thenThrow" : "thenReturn";
         \Phake::when(Arsse::$db)->subscriptionRemove(\Phake::anyParameters())->$action($out);
@@ -770,7 +773,7 @@ LONG_STRING;
     }
 
     #[DataProvider("provideFeedMoves")]
-    public function testMoveAFeed(array $in, ?array $data, $out, ResponseInterface $exp): void {
+    public function testMoveAFeed(array $in, ?array $data, bool|AbstractException|null $out, ResponseInterface $exp): void {
         $in = array_merge(['op' => "moveFeed", 'sid' => "PriestsOfSyrinx"], $in);
         $action = ($out instanceof \Exception) ? "thenThrow" : "thenReturn";
         \Phake::when(Arsse::$db)->subscriptionPropertiesSet(\Phake::anyParameters())->$action($out);
@@ -797,7 +800,7 @@ LONG_STRING;
     }
 
     #[DataProvider("provideFeedRenamings")]
-    public function testRenameAFeed(array $in, ?array $data, $out, ResponseInterface $exp): void {
+    public function testRenameAFeed(array $in, ?array $data, bool|AbstractException|null $out, ResponseInterface $exp): void {
         $in = array_merge(['op' => "renameFeed", 'sid' => "PriestsOfSyrinx"], $in);
         $action = ($out instanceof \Exception) ? "thenThrow" : "thenReturn";
         \Phake::when(Arsse::$db)->subscriptionPropertiesSet(\Phake::anyParameters())->$action($out);
@@ -846,7 +849,7 @@ LONG_STRING;
     }
 
     #[DataProvider("provideFeedUpdates")]
-    public function testUpdateAFeed(array $in, ?array $data, $out, ResponseInterface $exp): void {
+    public function testUpdateAFeed(array $in, ?array $data, bool|AbstractException|null $out, ResponseInterface $exp): void {
         $in = array_merge(['op' => "updateFeed", 'sid' => "PriestsOfSyrinx"], $in);
         $action = ($out instanceof \Exception) ? "thenThrow" : "thenReturn";
         \Phake::when(Arsse::$db)->subscriptionUpdate(\Phake::anyParameters())->$action($out);
@@ -868,7 +871,7 @@ LONG_STRING;
     }
 
     #[DataProvider("provideLabelAdditions")]
-    public function testAddALabel(array $in, ?array $data1, $out1, ?array $data2, $out2, ResponseInterface $exp): void {
+    public function testAddALabel(array $in, ?array $data1, int|AbstractException|null $out1, ?array $data2, ?array $out2, ResponseInterface $exp): void {
         $in = array_merge(['op' => "addLabel", 'sid' => "PriestsOfSyrinx"], $in);
         $action = ($out1 instanceof \Exception) ? "thenThrow" : "thenReturn";
         \Phake::when(Arsse::$db)->labelAdd(\Phake::anyParameters())->$action($out1);
@@ -899,7 +902,7 @@ LONG_STRING;
     }
 
     #[DataProvider("provideLabelRemovals")]
-    public function testRemoveALabel(array $in, ?array $data, $out, ResponseInterface $exp): void {
+    public function testRemoveALabel(array $in, ?array $data, bool|AbstractException|null $out, ResponseInterface $exp): void {
         $in = array_merge(['op' => "removeLabel", 'sid' => "PriestsOfSyrinx"], $in);
         $action = ($out instanceof \Exception) ? "thenThrow" : "thenReturn";
         \Phake::when(Arsse::$db)->labelRemove(\Phake::anyParameters())->$action($out);
@@ -923,7 +926,7 @@ LONG_STRING;
     }
 
     #[DataProvider("provideLabelRenamings")]
-    public function testRenameALabel(array $in, ?array $data, $out, ResponseInterface $exp): void {
+    public function testRenameALabel(array $in, ?array $data, bool|AbstractException|null $out, ResponseInterface $exp): void {
         $in = array_merge(['op' => "renameLabel", 'sid' => "PriestsOfSyrinx"], $in);
         $action = ($out instanceof \Exception) ? "thenThrow" : "thenReturn";
         \Phake::when(Arsse::$db)->labelPropertiesSet(\Phake::anyParameters())->$action($out);

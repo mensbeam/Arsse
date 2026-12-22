@@ -143,11 +143,11 @@ class TestAPI extends \JKingWeb\Arsse\Test\AbstractTest {
         ],
     ];
 
-    protected static function v($value) {
+    protected static function v(mixed $value): mixed {
         return $value;
     }
 
-    protected function req($dataGet, $dataPost = "", string $method = "POST", ?string $type = null, string $target = "/", ?string $user = null): ResponseInterface {
+    protected function req(array|string $dataGet, $dataPost = "", string $method = "POST", ?string $type = null, string $target = "/", ?string $user = null): ResponseInterface {
         $prefix = "/fever";
         $url = $prefix.$target;
         $type = $type ?? "application/x-www-form-urlencoded";

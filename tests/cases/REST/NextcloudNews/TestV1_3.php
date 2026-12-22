@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace JKingWeb\Arsse\TestCase\REST\NextcloudNews;
 
+use JKingWeb\Arsse\AbstractException;
 use JKingWeb\Arsse\Arsse;
 use JKingWeb\Arsse\Misc\Date;
 use JKingWeb\Arsse\Misc\HTTP;
@@ -36,7 +37,7 @@ class TestV1_3 extends TestV1_2 {
     }
 
     #[DataProvider("provideSubscriptionMoves")]
-    public function testMoveASubscription(string $url, array $data, $moveOut, ResponseInterface $exp): void {
+    public function testMoveASubscription(string $url, array $data, bool|AbstractException $moveOut, ResponseInterface $exp): void {
         $subject = (int) explode("/", $url)[2];
         if ($moveOut instanceof \Exception) {
             \Phake::when(Arsse::$db)->subscriptionPropertiesSet(\Phake::anyParameters())->thenThrow($moveOut);
@@ -52,7 +53,7 @@ class TestV1_3 extends TestV1_2 {
     }
 
     #[DataProvider("provideSubscriptionRenamings")]
-    public function testRenameASubscription(string $url, array $data, $renameOut, ResponseInterface $exp): void {
+    public function testRenameASubscription(string $url, array $data, bool|AbstractException $renameOut, ResponseInterface $exp): void {
         $subject = (int) explode("/", $url)[2];
         if ($renameOut instanceof \Exception) {
             \Phake::when(Arsse::$db)->subscriptionPropertiesSet(\Phake::anyParameters())->thenThrow($renameOut);

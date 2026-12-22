@@ -13,6 +13,7 @@ use JKingWeb\Arsse\User;
 use JKingWeb\Arsse\REST\NextcloudNews\Common;
 use JKingWeb\Arsse\REST\NextcloudNews\OCS;
 use JKingWeb\Arsse\User\ExceptionConflict;
+use Phake\IMock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\Http\Message\ResponseInterface;
 
@@ -20,9 +21,9 @@ use Psr\Http\Message\ResponseInterface;
 class TestOCS extends \JKingWeb\Arsse\Test\AbstractTest {
     use Common;
 
-    protected $h;
-    protected $userId;
-    protected $now;
+    protected OCS|IMock $h;
+    protected string $userId;
+    protected \DateTimeImmutable $now;
 
     protected function req(string $method, string $target, $data = "", array $headers = [], bool $authenticated = true, bool $body = true): ResponseInterface {
         $prefix = "/ocs/v1.php/cloud/users";
@@ -54,7 +55,7 @@ class TestOCS extends \JKingWeb\Arsse\Test\AbstractTest {
         $this->h = new OCS;
     }
 
-    protected static function v($value) {
+    protected static function v(mixed $value): mixed {
         return $value;
     }
 

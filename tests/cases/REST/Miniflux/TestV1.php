@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace JKingWeb\Arsse\TestCase\REST\Miniflux;
 
+use JKingWeb\Arsse\AbstractException;
 use JKingWeb\Arsse\Arsse;
 use JKingWeb\Arsse\Context\Context;
 use JKingWeb\Arsse\User;
@@ -21,6 +22,7 @@ use JKingWeb\Arsse\ImportExport\OPML;
 use JKingWeb\Arsse\User\ExceptionConflict;
 use JKingWeb\Arsse\User\ExceptionInput as UserExceptionInput;
 use JKingWeb\Arsse\Test\Result;
+use Phake\IMock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Http\Message\ResponseInterface;
@@ -143,8 +145,8 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
         ['id' => 2112, 'user_id' => 42, 'feed_id' => 55, 'status' => "removed", 'hash' => "FINGERPRINT", 'title' => "Title 2112", 'url' => "http://example.com/2112", 'comments_url' => "", 'published_at' => "2021-01-22T04:21:12+02:00", 'created_at' => "2021-01-22T15:44:47.000000+02:00", 'changed_at' => "2021-01-22T23:12:42.000000+02:00", 'content' => "Content 2112", 'author' => "",               'share_code' => "", 'starred' => false, 'reading_time' => 0, 'enclosures' => [['id' => 2112, 'user_id' => 42, 'entry_id' => 2112, 'url' => "http://example.com/2112/enclosure", 'mime_type' => "image/png",                'size' => 0, 'media_progression' => 0]], 'feed' => 1, 'tags' => self::TAGS[2112]],
     ];
 
-    protected $h;
-    protected $transaction;
+    protected V1|IMock $h;
+    protected Transaction|IMock $transaction;
 
     protected function req(string $method, string $target, $data = "", array $headers = [], ?string $user = "john.doe@example.com", bool $body = true): ResponseInterface {
         $prefix = "/v1";
@@ -180,7 +182,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
         $this->h = new V1;
     }
 
-    protected static function v($value) {
+    protected static function v(mixed $value): mixed {
         return $value;
     }
 
@@ -211,7 +213,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideAuthResponses")]
-    public function testAuthenticateAUser($token, bool $auth, bool $success): void {
+    public function testAuthenticateAUser(array|string|null $token, bool $auth, bool $success): void {
         $exp = $success ? HTTP::respEmpty(404) : V1::respError("401", 401);
         $user = "john.doe@example.com";
         if ($token !== null) {
@@ -242,7 +244,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideInvalidPaths")]
-    public function testRespondToInvalidPaths($path, $method, $code, $allow = null): void {
+    public function testRespondToInvalidPaths(string $path, string $method, int $code, ?string $allow = null): void {
         $exp = HTTP::respEmpty($code, $allow ? ['Allow' => $allow] : []);
         $this->assertMessage($exp, $this->req($method, $path));
     }
@@ -287,7 +289,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideDiscoveries")]
-    public function testDiscoverFeeds($in, ResponseInterface $exp): void {
+    public function testDiscoverFeeds(mixed $in, ResponseInterface $exp): void {
         $this->assertMessage($exp, $this->req("POST", "/discover", ['url' => $in]));
     }
 
@@ -357,7 +359,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideUserModifications")]
-    public function testModifyAUser(bool $admin, string $url, array $body, $metaIn, $prefsIn, $passwordOut, $renameOut, ResponseInterface $exp): void {
+    public function testModifyAUser(bool $admin, string $url, array $body, ?array $metaIn, ?array $prefsIn, ?string $passwordOut, string|bool|AbstractException|null $renameOut, ResponseInterface $exp): void {
         $subject = self::USERS_OUT[array_reverse(explode("/", $url))[0] - 1]['username'] ?? "";
         \Phake::when(Arsse::$user)->lookup(\Phake::anyParameters())->thenThrow(new ExceptionConflict("doesNotExist"));
         \Phake::when(Arsse::$user)->lookup(1)->thenReturn("john.doe@example.com");
@@ -427,7 +429,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideUserAdditions")]
-    public function testAddAUser(array $body, $addOut, ResponseInterface $exp): void {
+    public function testAddAUser(array $body, string|AbstractException|null $addOut, ResponseInterface $exp): void {
         \Phake::when(Arsse::$user)->add(\Phake::anyParameters())->thenReturn($addOut ?? "");
         \Phake::when(Arsse::$user)->propertiesGet(\Phake::anyParameters())->thenThrow(new ExceptionConflict("doesNotExist"));
         \Phake::when(Arsse::$user)->propertiesGet("john.doe@example.com")->thenReturn(self::USERS[0]);
@@ -543,7 +545,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideCategoryAdditions")]
-    public function testAddACategory($title, ResponseInterface $exp): void {
+    public function testAddACategory(mixed $title, ResponseInterface $exp): void {
         if (!strlen((string) $title)) {
             \Phake::when(Arsse::$db)->folderAdd(\Phake::anyParameters())->thenThrow(new ExceptionInput("missing"));
         } elseif (!strlen(trim((string) $title))) {
@@ -569,7 +571,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideCategoryRenamings")]
-    public function testRenameACategory(int $id, $title, $out, ResponseInterface $exp): void {
+    public function testRenameACategory(int $id, mixed $title, string|bool $out, ResponseInterface $exp): void {
         \Phake::when(Arsse::$user)->propertiesGet(\Phake::anyParameters())->thenReturn(['num' => 42, 'root_folder_name' => $title]);
         \Phake::when(Arsse::$db)->folderPropertiesGet(\Phake::anyParameters())->thenReturn(['id' => $id - 1, 'name' => $title]);
         if (is_string($out)) {
@@ -608,7 +610,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideCategoryModifications")]
-    public function testModifyACategory(int $id, array $in, array $dbIn, $out, ResponseInterface $exp): void {
+    public function testModifyACategory(int $id, array $in, array $dbIn, string|bool $out, ResponseInterface $exp): void {
         \Phake::when(Arsse::$user)->propertiesGet(\Phake::anyParameters())->thenReturn(['num' => 42, 'root_folder_name' => $in['title'] ?? "All"]);
         \Phake::when(Arsse::$db)->folderPropertiesGet(\Phake::anyParameters())->thenReturn(['id' => $id - 1, 'name' => $in['title'] ?? "Existing"]);
         if (is_string($out)) {
@@ -702,7 +704,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideFeedCreations")]
-    public function testCreateAFeed(array $in, $out, ResponseInterface $exp): void {
+    public function testCreateAFeed(array $in, int|AbstractException|null $out, ResponseInterface $exp): void {
         if ($out instanceof \Exception) {
             \Phake::when(Arsse::$db)->subscriptionAdd(\Phake::anyParameters())->thenThrow($out);
         } else {
@@ -761,7 +763,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideFeedModifications")]
-    public function testModifyAFeed(array $in, array $data, $out, ResponseInterface $exp): void {
+    public function testModifyAFeed(array $in, array $data, bool|AbstractException $out, ResponseInterface $exp): void {
         $this->h = \Phake::partialMock(V1::class);
         \Phake::when($this->h)->getFeed(\Phake::anyParameters())->thenReturn(HTTP::respJson(self::feedsOut()[0]));
         if ($out instanceof \Exception) {
@@ -818,7 +820,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideIcons")]
-    public function testGetTheIconOfASubscription($out, ResponseInterface $exp): void {
+    public function testGetTheIconOfASubscription(array|AbstractException|null $out, ResponseInterface $exp): void {
         if ($out instanceof \Exception) {
             \Phake::when(Arsse::$db)->iconPropertiesGet(\Phake::anyParameters())->thenThrow($out);
         } else {
@@ -841,7 +843,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideEntryQueries")]
-    public function testGetEntries(string $url, ?Context $c, ?array $order, $out, bool $count, ResponseInterface $exp): void {
+    public function testGetEntries(string $url, ?Context $c, ?array $order, array|AbstractException $out, bool $count, ResponseInterface $exp): void {
         \Phake::when(Arsse::$db)->subscriptionList(\Phake::anyParameters())->thenReturn(new Result(self::v(self::FEEDS)));
         \Phake::when(Arsse::$db)->articleCount(\Phake::anyParameters())->thenReturn(2112);
         \Phake::when(Arsse::$db)->articleCategoriesGet(\Phake::anyParameters())->thenReturnCallback(function($user, $id) {
@@ -958,7 +960,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideSingleEntryQueries")]
-    public function testGetASingleEntry(string $url, Context $c, $out, ResponseInterface $exp): void {
+    public function testGetASingleEntry(string $url, Context $c, array|AbstractException $out, ResponseInterface $exp): void {
         \Phake::when(Arsse::$db)->subscriptionPropertiesGet(\Phake::anyParameters())->thenReturn(self::v(self::FEEDS[1]));
         \Phake::when(Arsse::$db)->articleCategoriesGet(\Phake::anyParameters())->thenReturnCallback(function($user, $id) {
             return self::TAGS[$id] ?? [];
@@ -1043,7 +1045,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideMassMarkings")]
-    public function testMassMarkEntries(string $url, Context $c, $out, ResponseInterface $exp): void {
+    public function testMassMarkEntries(string $url, Context $c, int|AbstractException|null $out, ResponseInterface $exp): void {
         if ($out instanceof \Exception) {
             \Phake::when(Arsse::$db)->articleMark(\Phake::anyParameters())->thenThrow($out);
         } else {
@@ -1072,7 +1074,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideBookmarkTogglings")]
-    public function testToggleABookmark($before, ?bool $after, ResponseInterface $exp): void {
+    public function testToggleABookmark(int|AbstractException $before, ?bool $after, ResponseInterface $exp): void {
         $c = (new Context)->article(2112);
         \Phake::when(Arsse::$db)->articleMark(\Phake::anyParameters())->thenReturn(1);
         if ($before instanceof \Exception) {
@@ -1124,7 +1126,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideImports")]
-    public function testImport($out, ResponseInterface $exp): void {
+    public function testImport(bool|AbstractException $out, ResponseInterface $exp): void {
         $opml = \Phake::mock(OPML::class);
         \Phake::when(Arsse::$obj)->get(OPML::class)->thenReturn($opml);
         $action = ($out instanceof \Exception) ? "thenThrow" : "thenReturn";
@@ -1155,7 +1157,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideScrapings")]
-    public function testScrapeAnEntry($entry, array $sub, ResponseInterface $exp): void {
+    public function testScrapeAnEntry(array|AbstractException $entry, array $sub, ResponseInterface $exp): void {
         if ($entry instanceof \Exception) {
             \Phake::when(Arsse::$db)->articleList(\Phake::anyParameters())->thenThrow($entry);
         } else {
@@ -1206,7 +1208,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideIconsById")]
-    public function testGetAnIcon(int $id, $out, ResponseInterface $exp): void {
+    public function testGetAnIcon(int $id, array|AbstractException $out, ResponseInterface $exp): void {
         if ($out instanceof \Exception) {
             \Phake::when(Arsse::$db)->iconPropertiesGet(\Phake::anyParameters())->thenThrow($out);
         } else {
@@ -1256,7 +1258,7 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("provideEnclosures")]
-    public function testGetAnEnclosure(int $id, $out, ResponseInterface $exp): void {
+    public function testGetAnEnclosure(int $id, array|AbstractException $out, ResponseInterface $exp): void {
         if ($out instanceof \Exception) {
             \Phake::when(Arsse::$db)->articleList(\Phake::anyParameters())->thenThrow($out);
         } else {

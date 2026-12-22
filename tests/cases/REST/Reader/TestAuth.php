@@ -14,6 +14,7 @@ use JKingWeb\Arsse\Db\Transaction;
 use JKingWeb\Arsse\Misc\Date;
 use JKingWeb\Arsse\Misc\HTTP;
 use JKingWeb\Arsse\REST\Reader\Auth;
+use Phake\IMock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Http\Message\ResponseInterface;
@@ -21,7 +22,7 @@ use Psr\Http\Message\ResponseInterface;
 #[CoversClass(\JKingWeb\Arsse\REST\Reader\Auth::class)]
 class TestAuth extends \JKingWeb\Arsse\Test\AbstractTest {
     protected const NOW = "2020-12-21T23:09:17.189065Z";
-    protected $h = null;
+    protected Auth|IMock $h;
 
     public function setUp(): void {
         parent::setUp();

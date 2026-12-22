@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace JKingWeb\Arsse\TestCase\REST\Fever;
 
+use JKingWeb\Arsse\AbstractException;
 use JKingWeb\Arsse\Arsse;
 use JKingWeb\Arsse\User;
 use JKingWeb\Arsse\Database;
@@ -14,13 +15,13 @@ use JKingWeb\Arsse\Db\ExceptionInput;
 use JKingWeb\Arsse\User\ExceptionConflict as UserException;
 use JKingWeb\Arsse\Db\Transaction;
 use JKingWeb\Arsse\REST\Fever\User as FeverUser;
+use Phake\IMock;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 #[CoversClass(\JKingWeb\Arsse\REST\Fever\User::class)]
 class TestUser extends \JKingWeb\Arsse\Test\AbstractTest {
-    protected $u;
-    protected $h;
+    protected FeverUser|IMock $h;
 
     public function setUp(): void {
         parent::setUp();
@@ -36,7 +37,7 @@ class TestUser extends \JKingWeb\Arsse\Test\AbstractTest {
     }
 
     #[DataProvider("providePasswordCreations")]
-    public function testRegisterAUserPassword(string $user, ?string $password, $exp): void {
+    public function testRegisterAUserPassword(string $user, ?string $password, string|AbstractException $exp): void {
         \Phake::when(Arsse::$user)->generatePassword(\Phake::anyParameters())->thenReturn("RANDOM_PASSWORD");
         \Phake::when(Arsse::$db)->tokenCreate(\Phake::anyParameters())->thenReturnCallback(function($user, $class, $id = null) {
             return $id ?? "RANDOM_TOKEN";
