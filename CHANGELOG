@@ -3,16 +3,20 @@ Version 0.14.0 (2027-??-??)
 
 New features:
 - Support JSON Feed and h-feed (microformat) newsfeeds
+- Read multiple enclosures/attachments from newsfeeds and expose them in
+  Miniflux, Reader, and Tiny Tiny RSS
 
 Changes:
-- PHP 8.1 is now required
+- Require PHP 8.1
+- Require SQLite 3.25.0 when using an SQLite database
+- Use Readability for article scraping instead of obsolete site rules
 
 Version 0.13.0 (2026-08-12)
 ===========================
 
 New features:
-- Support for the "Open Reader" protocol as implemented by FreshRSS and FeedHQ;
-  see the manual for details
+- Support for the "Open Reader" protocol as implemented by FreshRSS and
+  FeedHQ; see the manual for details
 
 Bug fixes:
 - Use non-failing HTML parser to avoid blank article contents

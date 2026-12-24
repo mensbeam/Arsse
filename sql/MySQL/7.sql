@@ -10,7 +10,6 @@ create table arsse_articles_map(
     subscription bigint unsigned not null,
     id serial
 );
--- alter table arsse_articles_map auto_increment = (select max(id) + 1 from arsse_articles);
 insert into arsse_articles_map 
     select 0, 0, max(id) from arsse_articles;
 delete from arsse_articles_map;

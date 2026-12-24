@@ -369,4 +369,47 @@ QUERY_TEXT
         ];
         $this->compareExpectations($this->drv, $exp);
     }
+
+    public function testUpdateTo9(): void {
+        $this->drv->schemaUpdate(8);
+        $this->drv->exec(
+            <<<QUERY_TEXT
+            insert into arsse_users(id,password,num,admin) values
+                ('a', 'xyz', 1, 0), 
+                ('b', 'abc', 2, 0),
+                ('c', 'gfy', 5, 1);
+            insert into arsse_subscriptions(id, owner, url, added, modified) values
+                (1, 'a', 'https://example.com/rss', '2002-02-02 00:02:03', '2002-02-02 00:05:03'),
+                (4, 'a', 'https://example.org/rss', '2002-02-03 00:02:03', '2002-02-03 00:05:03'),
+                (6, 'c', 'https://example.org/rss', '2002-02-04 00:02:03', '2002-02-04 00:05:03');
+            insert into arsse_articles(id, subscription, url, title, author, published, edited, modified, guid, url_title_hash, url_content_hash, title_content_hash) values
+                (1, 1, 'https://example.com/1', 'Article 1', 'John Doe', '2001-11-08 22:07:55', '2002-11-08 07:51:12', '2001-11-08 23:44:56', 'GUID1', 'UTHASH1', 'UCHASH1', 'TCHASH1'),
+                (2, 1, 'https://example.com/2', 'Article 2', 'Jane Doe', '2001-11-09 22:07:55', '2002-11-09 07:51:12', '2001-11-09 23:44:56', 'GUID2', 'UTHASH2', 'UCHASH2', 'TCHASH2'),
+                (3, 4, 'https://example.org/1', 'Article 3', 'John Doe', '2001-11-10 22:07:55', '2002-11-10 07:51:12', '2001-11-10 23:44:56', 'GUID3', 'UTHASH3', 'UCHASH3', 'TCHASH3'),
+                (4, 4, 'https://example.org/2', 'Article 4', 'Jane Doe', '2001-11-11 22:07:55', '2002-11-11 07:51:12', '2001-11-11 23:44:56', 'GUID4', 'UTHASH4', 'UCHASH4', 'TCHASH4'),
+                (5, 6, 'https://example.net/1', 'Article 5', 'Adam Doe', '2001-11-12 22:07:55', '2002-11-12 07:51:12', '2001-11-12 23:44:56', 'GUID5', 'UTHASH5', 'UCHASH5', 'TCHASH5'),
+                (6, 6, 'https://example.net/2', 'Article 6', 'Evie Doe', '2001-11-13 22:07:55', '2002-11-13 07:51:12', '2001-11-13 23:44:56', 'GUID6', 'UTHASH6', 'UCHASH6', 'TCHASH6');
+            insert into arsse_enclosures(article, url, type) values
+                (2, 'http://example.com/2/enclosure', 'image/png'),
+                (3, 'http://example.org/3/enclosure', 'image/jpg'),
+                (4, 'http://example.org/4/enclosure', 'audio/aac'),
+                (5, 'http://example.net/5/enclosure', 'application/octet-stream');
+            QUERY_TEXT
+        );
+        $this->drv->schemaUpdate(9);
+        $this->drv->exec("INSERT into arsse_enclosures(article,url,preferred) values(1, 'http://example.com/1/enclosure',1)");
+        $exp = [
+            'arsse_enclosures' => [
+                'columns' => ["id", "article", "url", "type", "preferred", "size", "duration"],
+                'rows'    => [
+                    [2, 2, "http://example.com/2/enclosure", "image/png",                0, null, null],
+                    [3, 3, "http://example.org/3/enclosure", "image/jpg",                0, null, null],
+                    [4, 4, "http://example.org/4/enclosure", "audio/aac",                0, null, null],
+                    [5, 5, "http://example.net/5/enclosure", "application/octet-stream", 0, null, null],
+                    [6, 1, "http://example.com/1/enclosure", null,                       1, null, null],
+                ],
+            ],
+        ];
+        $this->compareExpectations($this->drv, $exp);
+    }
 }

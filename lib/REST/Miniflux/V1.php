@@ -230,8 +230,7 @@ class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
         "id", "url", "title", "subscription",
         "author", "fingerprint", "published_date",
         "added_date", "modified_date",
-        "starred", "unread", "hidden",
-        "content", "media_url", "media_type",
+        "starred", "unread", "hidden", "content",
     ];
     protected const CALLS = [                // handler method        Admin  Path   Body   Query  Required fields
         '/categories'                    => [
@@ -346,7 +345,7 @@ class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
         ],
     ];
 
-    public static function respError($message, int $status = 400, array $headers = []): ResponseInterface {
+    public static function respError(\Exception|array|string $message, int $status = 400, array $headers = []): ResponseInterface {
         if ($message instanceof \Exception) {
             // This is used only in the case of unforeseen errors
             $message = $message->getMessage(); // @codeCoverageIgnore
@@ -716,11 +715,6 @@ class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
         } else {
             $status = "read";
         }
-        if ($entry['media_url']) {
-            $enclosures = [$this->transformEnclosure($entry, $uid)];
-        } else {
-            $enclosures = [];
-        }
         return [
             'id'           => (int) $entry['id'],
             'user_id'      => $uid,
@@ -738,20 +732,20 @@ class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
             'share_code'   => "",
             'starred'      => (bool) $entry['starred'],
             'reading_time' => 0,
-            'enclosures'   => $enclosures,
+            'enclosures'   => null, // filled in elsewhere
             'feed'         => null, // filled in elsewhere
             'tags'         => null, // filled in elsewhere
         ];
     }
 
-    protected function transformEnclosure(array $entry, int $uid): array {
+    protected function transformEnclosure(array $enclosure, int $uid): array {
         return [
-            'id'                => (int) $entry['id'], // NOTE: We don't have IDs for enclosures, but we also only have one enclosure per entry, so we can just re-use the same ID
+            'id'                => (int) $enclosure['id'],
             'user_id'           => $uid,
-            'entry_id'          => (int) $entry['id'],
-            'url'               => $entry['media_url'],
-            'mime_type'         => $entry['media_type'] ?: "application/octet-stream",
-            'size'              => 0,
+            'entry_id'          => (int) $enclosure['article'],
+            'url'               => $enclosure['url'],
+            'mime_type'         => $enclosure['type'] ?: "application/octet-stream",
+            'size'              => (int) ($enclosure['size'] ?? 0),
             'media_progression' => 0,
         ];
     }
@@ -1340,11 +1334,13 @@ class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
             foreach (Arsse::$db->subscriptionList(Arsse::$user->id) as $r) {
                 $feeds[(int) $r['id']] = $this->transformFeed($r, $meta['num'], $meta['root'], $meta['tz']);
             }
-            // add the feed objects and tags to each entry
-            // NOTE: If ever we implement multiple enclosures, this would be the right place to add them
+            // add the feed objects, tags, and enclosures to each entry
             for ($a = 0; $a < sizeof($out); $a++) {
                 $out[$a]['feed'] = $feeds[$out[$a]['feed_id']];
                 $out[$a]['tags'] = Arsse::$db->articleCategoriesGet(Arsse::$user->id, $out[$a]['id']);
+                $out[$a]['enclosures'] = array_map(function(array $e) use ($meta) {
+                    return $this->transformEnclosure($e, $meta['num']);
+                }, iterator_to_array(Arsse::$db->articleEnclosureList(Arsse::$user->id, $out[$a]['id'])));
             }
         }
         // finally compute the total number of entries matching the query, where necessary
@@ -1370,6 +1366,10 @@ class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
         $out['feed'] = $this->transformFeed(Arsse::$db->subscriptionPropertiesGet(Arsse::$user->id, $out['feed_id']), $meta['num'], $meta['root'], $meta['tz']);
         // add the article categories
         $out['tags'] = Arsse::$db->articleCategoriesGet(Arsse::$user->id, $id);
+        // add the article enclosures
+        $out['enclosures'] = array_map(function(array $e) use ($meta) {
+            return $this->transformEnclosure($e, $meta['num']);
+        }, iterator_to_array(Arsse::$db->articleEnclosureList(Arsse::$user->id, $id)));
         return $out;
     }
 
@@ -1618,19 +1618,13 @@ class V1 extends \JKingWeb\Arsse\REST\AbstractHandler {
     }
 
     protected function getEnclosure(array $path): ResponseInterface {
-        // NOTE: Enclosures currently have no ID and are limited to one per
-        //   article, so we're simply using the article ID as the enclosure ID
-        //   for now and querying the article's data
-        $c = (new Context)->article((int) $path[1]);
+        $id = (int) $path[1];
         try {
-            $entry = Arsse::$db->articleList(Arsse::$user->id, $c, ["id", "media_url", "media_type"])->getRow();
-        } catch (ExceptionInput $e) {}
-        // Return 404 if either the article with the ID doesn't exist, or
-        //   the article has no enclosure
-        if (!isset($entry) || !$entry['media_url']) {
+            $enclosure = Arsse::$db->enclosurePropertiesGet(Arsse::$user->id, $id);
+        } catch (ExceptionInput $e) {
             return self::respError("404", 404);
         }
         $meta = $this->userMeta(Arsse::$user->id);
-        return HTTP::respJson($this->transformEnclosure($entry, $meta['num']));
+        return HTTP::respJson($this->transformEnclosure($enclosure, $meta['num']));
     }
 }

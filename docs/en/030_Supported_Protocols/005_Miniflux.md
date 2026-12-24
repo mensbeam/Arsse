@@ -30,9 +30,7 @@ Miniflux version 2.2.7 is emulated, though not all features are implemented
 - Third-party integrations features are not supported; attempting to use them has no effect
   - Saving entries to third-party services
   - Integrations status (this will always return `false`)
-- Titles and types are not available during feed discovery and are filled with generic data
 - Reading time is not calculated and will always be zero
-- Only the first enclosure of an article is retained
 - Comment URLs of articles are not exposed
 - The "Flush history" feature does nothing because the API does not seem to expose the history
 

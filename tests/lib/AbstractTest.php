@@ -103,9 +103,13 @@ abstract class AbstractTest extends \PHPUnit\Framework\TestCase {
             'modified' => "datetime",
         ],
         'arsse_enclosures' => [
-            'article' => "int",
-            'url'     => "str",
-            'type'    => "str",
+            "id"        => "int",
+            'article'   => "int",
+            'url'       => "str",
+            'type'      => "str",
+            'preferred' => "bool",
+            'size'      => "int",
+            'duration'  => "int",
         ],
         'arsse_categories' => [
             'article' => "int",

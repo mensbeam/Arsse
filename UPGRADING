@@ -14,6 +14,8 @@ usually prudent:
 Upgrading from 0.13.0 to 0.14.0
 ===============================
 
+- The database schema has changed from rev8 to rev9; if upgrading the database
+  manually, apply the 8.sql file
 - The iconv and simplexml PHP extensions are no longer required
 - The newsfeed processor underlying The Arsse has been replaced. Because of
   differences in behaviour articles which have not changed might be marked as

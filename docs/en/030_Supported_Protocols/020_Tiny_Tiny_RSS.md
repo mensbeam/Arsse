@@ -25,7 +25,6 @@ The Arsse does not currently support the entire protocol. Notably missing featur
 - Setting an article's "published" flag with the `updateArticle` operation is not implemented and will gracefully fail
 - The `sanitize`, `force_update`, and `has_sandbox` parameters of the `getHeadlines` operation are ignored
 - String `feed_id` values for the `getCompactHeadlines` operation are not supported and will yield an `INCORRECT_USAGE` error
-- Articles are limited to a single attachment rather than multiple attachments
 - The `getPref` operation is not implemented; it returns `UNKNOWN_METHOD`
 
 # Differences
@@ -40,7 +39,6 @@ The Arsse does not currently support the entire protocol. Notably missing featur
     - Specifying multiple non-negative dates usually returns no results as articles must match all specified dates simultaneously; The Arsse instead returns articles matching any of the specified dates
     - Full-text search is not yet employed with any database, including PostgreSQL
 - Article hashes are normally SHA1; The Arsse uses SHA256 hashes
-- Article attachments normally have unique IDs; The Arsse always gives attachments an ID of `"0"`
 - The `getCounters` operation normally omits members with zero unread; The Arsse includes everything to appease some clients
 
 # Other notes

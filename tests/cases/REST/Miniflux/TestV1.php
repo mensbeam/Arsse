@@ -127,10 +127,10 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
         'icon'                           => null,
     ];
     protected const ENTRIES = [
-        ['id' => 42,   'url' => "http://example.com/42",   'title' => "Title 42",   'subscription' => 55, 'author' => "Thomas Costain", 'fingerprint' => "FINGERPRINT", 'published_date' => "2021-01-22 02:21:12", 'added_date' => "2021-01-22 13:44:47", 'modified_date' => "2021-01-22 21:12:42", 'starred' => 0, 'unread' => 0, 'hidden' => 0, 'content' => "Content 42",   'media_url' => null,                                'media_type' => null],
-        ['id' => 44,   'url' => "http://example.com/44",   'title' => "Title 44",   'subscription' => 55, 'author' => null,             'fingerprint' => "FINGERPRINT", 'published_date' => "2021-01-22 02:21:12", 'added_date' => "2021-01-22 13:44:47", 'modified_date' => "2021-01-22 21:12:42", 'starred' => 1, 'unread' => 1, 'hidden' => 0, 'content' => "Content 44",   'media_url' => "http://example.com/44/enclosure",   'media_type' => null],
-        ['id' => 47,   'url' => "http://example.com/47",   'title' => "Title 47",   'subscription' => 55, 'author' => null,             'fingerprint' => "FINGERPRINT", 'published_date' => "2021-01-22 02:21:12", 'added_date' => "2021-01-22 13:44:47", 'modified_date' => "2021-01-22 21:12:42", 'starred' => 0, 'unread' => 1, 'hidden' => 1, 'content' => "Content 47",   'media_url' => "http://example.com/47/enclosure",   'media_type' => ""],
-        ['id' => 2112, 'url' => "http://example.com/2112", 'title' => "Title 2112", 'subscription' => 55, 'author' => null,             'fingerprint' => "FINGERPRINT", 'published_date' => "2021-01-22 02:21:12", 'added_date' => "2021-01-22 13:44:47", 'modified_date' => "2021-01-22 21:12:42", 'starred' => 0, 'unread' => 0, 'hidden' => 1, 'content' => "Content 2112", 'media_url' => "http://example.com/2112/enclosure", 'media_type' => "image/png"],
+        ['id' => 42,   'url' => "http://example.com/42",   'title' => "Title 42",   'subscription' => 55, 'author' => "Thomas Costain", 'fingerprint' => "FINGERPRINT", 'published_date' => "2021-01-22 02:21:12", 'added_date' => "2021-01-22 13:44:47", 'modified_date' => "2021-01-22 21:12:42", 'starred' => 0, 'unread' => 0, 'hidden' => 0, 'content' => "Content 42"],
+        ['id' => 44,   'url' => "http://example.com/44",   'title' => "Title 44",   'subscription' => 55, 'author' => null,             'fingerprint' => "FINGERPRINT", 'published_date' => "2021-01-22 02:21:12", 'added_date' => "2021-01-22 13:44:47", 'modified_date' => "2021-01-22 21:12:42", 'starred' => 1, 'unread' => 1, 'hidden' => 0, 'content' => "Content 44"],
+        ['id' => 47,   'url' => "http://example.com/47",   'title' => "Title 47",   'subscription' => 55, 'author' => null,             'fingerprint' => "FINGERPRINT", 'published_date' => "2021-01-22 02:21:12", 'added_date' => "2021-01-22 13:44:47", 'modified_date' => "2021-01-22 21:12:42", 'starred' => 0, 'unread' => 1, 'hidden' => 1, 'content' => "Content 47"],
+        ['id' => 2112, 'url' => "http://example.com/2112", 'title' => "Title 2112", 'subscription' => 55, 'author' => null,             'fingerprint' => "FINGERPRINT", 'published_date' => "2021-01-22 02:21:12", 'added_date' => "2021-01-22 13:44:47", 'modified_date' => "2021-01-22 21:12:42", 'starred' => 0, 'unread' => 0, 'hidden' => 1, 'content' => "Content 2112"],
     ];
     protected const TAGS = [
         42   => ["History", "Canada"],
@@ -138,11 +138,16 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
         47   => ["News", "Tech"],
         2112 => ["Travel"],
     ];
+    protected const ENCLOSURES = [
+        44   => ['id' => 1, 'article' => 44,   'url' => "http://example.com/44/enclosure",   'type' => null,        'size' => 31337],
+        47   => ['id' => 2, 'article' => 47,   'url' => "http://example.com/47/enclosure",   'type' => "",          'size' => 65535],
+        2112 => ['id' => 6, 'article' => 2112, 'url' => "http://example.com/2112/enclosure", 'type' => "image/png", 'size' => null],
+    ];
     protected const ENTRIES_OUT = [
-        ['id' => 42,   'user_id' => 42, 'feed_id' => 55, 'status' => "read",    'hash' => "FINGERPRINT", 'title' => "Title 42",   'url' => "http://example.com/42",   'comments_url' => "", 'published_at' => "2021-01-22T04:21:12+02:00", 'created_at' => "2021-01-22T15:44:47.000000+02:00", 'changed_at' => "2021-01-22T23:12:42.000000+02:00", 'content' => "Content 42",   'author' => "Thomas Costain", 'share_code' => "", 'starred' => false, 'reading_time' => 0, 'enclosures' => [],                                                                                                                                                                                    'feed' => 1, 'tags' => self::TAGS[42]],
-        ['id' => 44,   'user_id' => 42, 'feed_id' => 55, 'status' => "unread",  'hash' => "FINGERPRINT", 'title' => "Title 44",   'url' => "http://example.com/44",   'comments_url' => "", 'published_at' => "2021-01-22T04:21:12+02:00", 'created_at' => "2021-01-22T15:44:47.000000+02:00", 'changed_at' => "2021-01-22T23:12:42.000000+02:00", 'content' => "Content 44",   'author' => "",               'share_code' => "", 'starred' => true,  'reading_time' => 0, 'enclosures' => [['id' => 44,   'user_id' => 42, 'entry_id' => 44,   'url' => "http://example.com/44/enclosure",   'mime_type' => "application/octet-stream", 'size' => 0, 'media_progression' => 0]], 'feed' => 1, 'tags' => self::TAGS[44]],
-        ['id' => 47,   'user_id' => 42, 'feed_id' => 55, 'status' => "removed", 'hash' => "FINGERPRINT", 'title' => "Title 47",   'url' => "http://example.com/47",   'comments_url' => "", 'published_at' => "2021-01-22T04:21:12+02:00", 'created_at' => "2021-01-22T15:44:47.000000+02:00", 'changed_at' => "2021-01-22T23:12:42.000000+02:00", 'content' => "Content 47",   'author' => "",               'share_code' => "", 'starred' => false, 'reading_time' => 0, 'enclosures' => [['id' => 47,   'user_id' => 42, 'entry_id' => 47,   'url' => "http://example.com/47/enclosure",   'mime_type' => "application/octet-stream", 'size' => 0, 'media_progression' => 0]], 'feed' => 1, 'tags' => self::TAGS[47]],
-        ['id' => 2112, 'user_id' => 42, 'feed_id' => 55, 'status' => "removed", 'hash' => "FINGERPRINT", 'title' => "Title 2112", 'url' => "http://example.com/2112", 'comments_url' => "", 'published_at' => "2021-01-22T04:21:12+02:00", 'created_at' => "2021-01-22T15:44:47.000000+02:00", 'changed_at' => "2021-01-22T23:12:42.000000+02:00", 'content' => "Content 2112", 'author' => "",               'share_code' => "", 'starred' => false, 'reading_time' => 0, 'enclosures' => [['id' => 2112, 'user_id' => 42, 'entry_id' => 2112, 'url' => "http://example.com/2112/enclosure", 'mime_type' => "image/png",                'size' => 0, 'media_progression' => 0]], 'feed' => 1, 'tags' => self::TAGS[2112]],
+        ['id' => 42,   'user_id' => 42, 'feed_id' => 55, 'status' => "read",    'hash' => "FINGERPRINT", 'title' => "Title 42",   'url' => "http://example.com/42",   'comments_url' => "", 'published_at' => "2021-01-22T04:21:12+02:00", 'created_at' => "2021-01-22T15:44:47.000000+02:00", 'changed_at' => "2021-01-22T23:12:42.000000+02:00", 'content' => "Content 42",   'author' => "Thomas Costain", 'share_code' => "", 'starred' => false, 'reading_time' => 0, 'enclosures' => [],                                                                                                                                                                                     'feed' => 1, 'tags' => self::TAGS[42]],
+        ['id' => 44,   'user_id' => 42, 'feed_id' => 55, 'status' => "unread",  'hash' => "FINGERPRINT", 'title' => "Title 44",   'url' => "http://example.com/44",   'comments_url' => "", 'published_at' => "2021-01-22T04:21:12+02:00", 'created_at' => "2021-01-22T15:44:47.000000+02:00", 'changed_at' => "2021-01-22T23:12:42.000000+02:00", 'content' => "Content 44",   'author' => "",               'share_code' => "", 'starred' => true,  'reading_time' => 0, 'enclosures' => [['id' => 1, 'user_id' => 42, 'entry_id' => 44,   'url' => "http://example.com/44/enclosure",   'mime_type' => "application/octet-stream", 'size' => 31337, 'media_progression' => 0]], 'feed' => 1, 'tags' => self::TAGS[44]],
+        ['id' => 47,   'user_id' => 42, 'feed_id' => 55, 'status' => "removed", 'hash' => "FINGERPRINT", 'title' => "Title 47",   'url' => "http://example.com/47",   'comments_url' => "", 'published_at' => "2021-01-22T04:21:12+02:00", 'created_at' => "2021-01-22T15:44:47.000000+02:00", 'changed_at' => "2021-01-22T23:12:42.000000+02:00", 'content' => "Content 47",   'author' => "",               'share_code' => "", 'starred' => false, 'reading_time' => 0, 'enclosures' => [['id' => 2, 'user_id' => 42, 'entry_id' => 47,   'url' => "http://example.com/47/enclosure",   'mime_type' => "application/octet-stream", 'size' => 65535, 'media_progression' => 0]], 'feed' => 1, 'tags' => self::TAGS[47]],
+        ['id' => 2112, 'user_id' => 42, 'feed_id' => 55, 'status' => "removed", 'hash' => "FINGERPRINT", 'title' => "Title 2112", 'url' => "http://example.com/2112", 'comments_url' => "", 'published_at' => "2021-01-22T04:21:12+02:00", 'created_at' => "2021-01-22T15:44:47.000000+02:00", 'changed_at' => "2021-01-22T23:12:42.000000+02:00", 'content' => "Content 2112", 'author' => "",               'share_code' => "", 'starred' => false, 'reading_time' => 0, 'enclosures' => [['id' => 6, 'user_id' => 42, 'entry_id' => 2112, 'url' => "http://example.com/2112/enclosure", 'mime_type' => "image/png",                'size' => 0,     'media_progression' => 0]], 'feed' => 1, 'tags' => self::TAGS[2112]],
     ];
 
     protected V1|IMock $h;
@@ -849,6 +854,9 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
         \Phake::when(Arsse::$db)->articleCategoriesGet(\Phake::anyParameters())->thenReturnCallback(function($user, $id) {
             return self::TAGS[$id] ?? [];
         });
+        \Phake::when(Arsse::$db)->articleEnclosureList(\Phake::anyParameters())->thenReturnCallback(function($user, $id) {
+            return new Result($this->v(isset(self::ENCLOSURES[$id]) ? [self::ENCLOSURES[$id]] : []));
+        });
         if ($out instanceof \Exception) {
             \Phake::when(Arsse::$db)->articleList(\Phake::anyParameters())->thenThrow($out);
         } else {
@@ -964,6 +972,9 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
         \Phake::when(Arsse::$db)->subscriptionPropertiesGet(\Phake::anyParameters())->thenReturn(self::v(self::FEEDS[1]));
         \Phake::when(Arsse::$db)->articleCategoriesGet(\Phake::anyParameters())->thenReturnCallback(function($user, $id) {
             return self::TAGS[$id] ?? [];
+        });
+        \Phake::when(Arsse::$db)->articleEnclosureList(\Phake::anyParameters())->thenReturnCallback(function($user, $id) {
+            return new Result($this->v(isset(self::ENCLOSURES[$id]) ? [self::ENCLOSURES[$id]] : []));
         });
         if ($out instanceof \Exception) {
             \Phake::when(Arsse::$db)->articleList(\Phake::anyParameters())->thenThrow($out);
@@ -1260,21 +1271,20 @@ class TestV1 extends \JKingWeb\Arsse\Test\AbstractTest {
     #[DataProvider("provideEnclosures")]
     public function testGetAnEnclosure(int $id, array|AbstractException $out, ResponseInterface $exp): void {
         if ($out instanceof \Exception) {
-            \Phake::when(Arsse::$db)->articleList(\Phake::anyParameters())->thenThrow($out);
+            \Phake::when(Arsse::$db)->enclosurePropertiesGet(\Phake::anyParameters())->thenThrow($out);
         } else {
-            \Phake::when(Arsse::$db)->articleList(\Phake::anyParameters())->thenReturn(new Result($this->v([$out])));
+            \Phake::when(Arsse::$db)->enclosurePropertiesGet(\Phake::anyParameters())->thenReturn($this->v($out));
         }
         $this->assertMessage($exp, $this->req("GET", "/enclosures/$id"));
-        \Phake::verify(Arsse::$db)->articleList(Arsse::$user->id, (new Context)->article($id), ["id", "media_url", "media_type"]);
+        \Phake::verify(Arsse::$db)->enclosurePropertiesGet(Arsse::$user->id, $id);
     }
 
     public static function provideEnclosures(): iterable {
         self::clearData();
         return [
-            [1,    new ExceptionInput("subjectMissing"),                                                 V1::respError("404", 404)],
-            [2112, ['id' => 2112, 'media_url' => null, 'media_type' => null],                            V1::respError("404", 404)],
-            [4400, ['id' => 4400, 'media_url' => "http://example.com/ook", 'media_type' => "audio/ogg"], HTTP::respJson(['id' => 4400, 'user_id' => 42, 'entry_id' => 4400, 'url' => "http://example.com/ook", 'mime_type' => "audio/ogg",                'size' => 0, 'media_progression' => 0], 200)],
-            [4400, ['id' => 4400, 'media_url' => "http://example.com/ook", 'media_type' => null],        HTTP::respJson(['id' => 4400, 'user_id' => 42, 'entry_id' => 4400, 'url' => "http://example.com/ook", 'mime_type' => "application/octet-stream", 'size' => 0, 'media_progression' => 0], 200)],
+            [1,    new ExceptionInput("subjectMissing"),                                                                      V1::respError("404", 404)],
+            [2112, ['id' => 2112, 'article' => 12, 'url' => "http://example.com/ook", 'type' => "audio/ogg", 'size' => 3339], HTTP::respJson(['id' => 2112, 'user_id' => 42, 'entry_id' => 12, 'url' => "http://example.com/ook", 'mime_type' => "audio/ogg",                'size' => 3339, 'media_progression' => 0], 200)],
+            [4400, ['id' => 4400, 'article' => 47, 'url' => "http://example.com/eek", 'type' => null,        'size' => null], HTTP::respJson(['id' => 4400, 'user_id' => 42, 'entry_id' => 47, 'url' => "http://example.com/eek", 'mime_type' => "application/octet-stream", 'size' => 0,    'media_progression' => 0], 200)],
         ];
     }
 }

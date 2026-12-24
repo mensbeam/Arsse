@@ -8,5 +8,5 @@ declare(strict_types=1);
 namespace JKingWeb\Arsse\REST\Reader\FeedHQ;
 
 class Reader extends \JKingWeb\Arsse\REST\Reader\Reader {
-    protected $mode = self::MODE_FEEDHQ;
+    protected int $mode = self::MODE_FEEDHQ;
 }

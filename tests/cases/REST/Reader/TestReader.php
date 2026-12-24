@@ -681,7 +681,7 @@ abstract class TestReader extends \JKingWeb\Arsse\Test\AbstractTest {
             ["",                                                                            "ot=$startU&nt=$endU",                     false, (clone $c)->modifiedRange($start, $end)],
             ["",                                                                            "c=$continuation",                         true,  (clone $c)->limit(200)->subscription(1)->not->unread(false)->editionRange(2112, null)->modifiedRange($start, $end)],
         ];
-        $allFields = ["id", 'edition', "modified_date", "published_date", "edited_date", "subscription", "subscription_url", "subscription_title", "unread", "starred", "author", "title", "url", "content", "media_url", "media_type"];
+        $allFields = ["id", 'edition', "modified_date", "published_date", "edited_date", "subscription", "subscription_url", "subscription_title", "unread", "starred", "author", "title", "url", "content"];
         $minFields = ["id", 'edition', "modified_date"];
         foreach ($tests as $k => [$stream, $query, $desc, $context]) {
             yield "#$k (IDs)"   => ["/stream/items/ids",        "s=$stream&$query", $desc, $context, $minFields];
@@ -693,8 +693,8 @@ abstract class TestReader extends \JKingWeb\Arsse\Test\AbstractTest {
     public function testListArticles(): void {
         $user = "john.doe@example.com";
         $articles = [
-            ['id' => 1,  'edition' => 65, 'modified_date' => "2001-01-01 00:00:00", 'published_date' => "2000-01-01 00:00:00", 'edited_date' => "2000-01-02 00:00:00", 'subscription' => 1,  'subscription_url' => "http://example.com/", 'subscription_title' => "Sub 1",  'unread' => 1, 'starred' => 0, 'author' => "John Doe", 'title' => "Edition 65", 'url' => "http://example.com/65", 'content' => "Content 65", 'media_url' => null,                       'media_type' => null],
-            ['id' => 11, 'edition' => 32, 'modified_date' => "2001-01-05 00:00:00", 'published_date' => "2000-01-04 00:00:00", 'edited_date' => "2000-01-04 00:00:00", 'subscription' => 12, 'subscription_url' => "http://example.org/", 'subscription_title' => "Sub 12", 'unread' => 0, 'starred' => 1, 'author' => null,       'title' => "Edition 32", 'url' => "http://example.com/32", 'content' => "Content 32", 'media_url' => "http://example.com/audio", 'media_type' => "audio/vorbis"],
+            ['id' => 1,  'edition' => 65, 'modified_date' => "2001-01-01 00:00:00", 'published_date' => "2000-01-01 00:00:00", 'edited_date' => "2000-01-02 00:00:00", 'subscription' => 1,  'subscription_url' => "http://example.com/", 'subscription_title' => "Sub 1",  'unread' => 1, 'starred' => 0, 'author' => "John Doe", 'title' => "Edition 65", 'url' => "http://example.com/65", 'content' => "Content 65"],
+            ['id' => 11, 'edition' => 32, 'modified_date' => "2001-01-05 00:00:00", 'published_date' => "2000-01-04 00:00:00", 'edited_date' => "2000-01-04 00:00:00", 'subscription' => 12, 'subscription_url' => "http://example.org/", 'subscription_title' => "Sub 12", 'unread' => 0, 'starred' => 1, 'author' => null,       'title' => "Edition 32", 'url' => "http://example.com/32", 'content' => "Content 32"],
         ];
         \Phake::when(Arsse::$db)->articleList(\Phake::anyParameters())->thenReturn(new Result($articles));
         \Phake::when(Arsse::$db)->tagSummarize(\Phake::anyParameters())->thenReturn(new Result([
@@ -706,6 +706,8 @@ abstract class TestReader extends \JKingWeb\Arsse\Test\AbstractTest {
         \Phake::when(Arsse::$db)->articleLabelsGet($user, 11, true)->thenReturn(["Dupe"]);
         \Phake::when(Arsse::$db)->articleCategoriesGet(\Phake::anyParameters())->thenReturn([]);
         \Phake::when(Arsse::$db)->articleCategoriesGet($user, 1)->thenReturn(["Alfa", "Bravo"]);
+        \Phake::when(Arsse::$db)->articleEnclosureList($user, 1)->thenReturn(new Result([]));
+        \Phake::when(Arsse::$db)->articleEnclosureList($user, 11)->thenReturn(new Result([['url' => "http://example.com/audio", 'type' => "audio/vorbis"]]));
         $act = $this->req("GET", "/stream/contents/", "", $user);
         $exp = HTTP::respJson([
             'id'      => "user/-/state/com.google/reading-list",
@@ -766,7 +768,7 @@ abstract class TestReader extends \JKingWeb\Arsse\Test\AbstractTest {
                         'title'    => $articles[1]['subscription_title'],
                     ],
                     'summary'       => ['content' => $articles[1]['content']],
-                    'enclosure'     => [['href' => $articles[1]['media_url'], 'type' => $articles[1]['media_type']]],
+                    'enclosure'     => [['href' => "http://example.com/audio", 'type' => "audio/vorbis"]],
                     'author'        => $articles[1]['author'],
                     'linkingUsers'  => [],
                     'comments'      => [],
@@ -831,7 +833,7 @@ abstract class TestReader extends \JKingWeb\Arsse\Test\AbstractTest {
         $minUsed = false;
         $maxUsed = false;
         $rand = new \Random\Randomizer(new \Random\Engine\PcgOneseq128XslRr64);
-        $articles = array_fill(0, $count, ['id' => 1, 'edition' => null, 'modified_date' => "2000-01-01 00:00:00", 'published_date' => "2000-01-01 00:00:00", 'edited_date' => "2000-01-01 00:00:00", 'subscription' => 1, 'subscription_url' => "http://example.com/", 'subscription_title' => "Example", 'unread' => 0, 'starred' => 0, 'author' => "Example", 'title' => "Example", 'url' => "http://example.com/", 'content' => "Example", 'media_url' => null, 'media_type' => null]);
+        $articles = array_fill(0, $count, ['id' => 1, 'edition' => null, 'modified_date' => "2000-01-01 00:00:00", 'published_date' => "2000-01-01 00:00:00", 'edited_date' => "2000-01-01 00:00:00", 'subscription' => 1, 'subscription_url' => "http://example.com/", 'subscription_title' => "Example", 'unread' => 0, 'starred' => 0, 'author' => "Example", 'title' => "Example", 'url' => "http://example.com/", 'content' => "Example"]);
         for ($a = 0; $a < $count; $a++) {
             if (!$minUsed && $rand->getInt(0, 1)) {
                 $n = $min;
@@ -877,8 +879,8 @@ abstract class TestReader extends \JKingWeb\Arsse\Test\AbstractTest {
     public function testFetchSpecificArticles(string $method): void {
         $user = "john.doe@example.com";
         $articles = [
-            ['id' => 1,  'edition' => 65, 'modified_date' => "2001-01-01 00:00:00", 'published_date' => "2000-01-01 00:00:00", 'edited_date' => "2000-01-02 00:00:00", 'subscription' => 1,  'subscription_url' => "http://example.com/", 'subscription_title' => "Sub 1",  'unread' => 1, 'starred' => 0, 'author' => "John Doe", 'title' => "Edition 65", 'url' => "http://example.com/65", 'content' => "Content 65", 'media_url' => null,                       'media_type' => null],
-            ['id' => 11, 'edition' => 32, 'modified_date' => "2001-01-05 00:00:00", 'published_date' => "2000-01-04 00:00:00", 'edited_date' => "2000-01-04 00:00:00", 'subscription' => 12, 'subscription_url' => "http://example.org/", 'subscription_title' => "Sub 12", 'unread' => 0, 'starred' => 1, 'author' => null,       'title' => "Edition 32", 'url' => "http://example.com/32", 'content' => "Content 32", 'media_url' => "http://example.com/audio", 'media_type' => "audio/vorbis"],
+            ['id' => 1,  'edition' => 65, 'modified_date' => "2001-01-01 00:00:00", 'published_date' => "2000-01-01 00:00:00", 'edited_date' => "2000-01-02 00:00:00", 'subscription' => 1,  'subscription_url' => "http://example.com/", 'subscription_title' => "Sub 1",  'unread' => 1, 'starred' => 0, 'author' => "John Doe", 'title' => "Edition 65", 'url' => "http://example.com/65", 'content' => "Content 65"],
+            ['id' => 11, 'edition' => 32, 'modified_date' => "2001-01-05 00:00:00", 'published_date' => "2000-01-04 00:00:00", 'edited_date' => "2000-01-04 00:00:00", 'subscription' => 12, 'subscription_url' => "http://example.org/", 'subscription_title' => "Sub 12", 'unread' => 0, 'starred' => 1, 'author' => null,       'title' => "Edition 32", 'url' => "http://example.com/32", 'content' => "Content 32"],
         ];
         \Phake::when(Arsse::$db)->articleList(\Phake::anyParameters())->thenReturn(new Result($articles));
         \Phake::when(Arsse::$db)->tagSummarize(\Phake::anyParameters())->thenReturn(new Result([
@@ -890,6 +892,8 @@ abstract class TestReader extends \JKingWeb\Arsse\Test\AbstractTest {
         \Phake::when(Arsse::$db)->articleLabelsGet($user, 11, true)->thenReturn(["Dupe"]);
         \Phake::when(Arsse::$db)->articleCategoriesGet(\Phake::anyParameters())->thenReturn([]);
         \Phake::when(Arsse::$db)->articleCategoriesGet($user, 1)->thenReturn(["Alfa", "Bravo"]);
+        \Phake::when(Arsse::$db)->articleEnclosureList($user, 1)->thenReturn(new Result([]));
+        \Phake::when(Arsse::$db)->articleEnclosureList($user, 11)->thenReturn(new Result([['url' => "http://example.com/audio", 'type' => "audio/vorbis"]]));
         $items = "i=1&i=tag:google.com,2005:reader/item/000000000000000B&i=0000000000000010&i=tag:google.com,2005:reader/item/fff";
         if ($method === "GET") {
             $act = $this->req("GET", "/stream/items/contents?$items", "", $user);
@@ -955,7 +959,7 @@ abstract class TestReader extends \JKingWeb\Arsse\Test\AbstractTest {
                         'title'    => $articles[1]['subscription_title'],
                     ],
                     'summary'       => ['content' => $articles[1]['content']],
-                    'enclosure'     => [['href' => $articles[1]['media_url'], 'type' => $articles[1]['media_type']]],
+                    'enclosure'     => [['href' => "http://example.com/audio", 'type' => "audio/vorbis"]],
                     'author'        => $articles[1]['author'],
                     'linkingUsers'  => [],
                     'comments'      => [],
@@ -965,7 +969,7 @@ abstract class TestReader extends \JKingWeb\Arsse\Test\AbstractTest {
             ],
         ]);
         $this->assertMessage($exp, $act);
-        \Phake::verify(Arsse::$db)->articleList($user, (new Context)->articles([1, 11, 16, 4095]), ["id", 'edition', "modified_date", "published_date", "edited_date", "subscription", "subscription_url", "subscription_title", "unread", "starred", "author", "title", "url", "content", "media_url", "media_type"], ["edition desc"]);
+        \Phake::verify(Arsse::$db)->articleList($user, (new Context)->articles([1, 11, 16, 4095]), ["id", 'edition', "modified_date", "published_date", "edited_date", "subscription", "subscription_url", "subscription_title", "unread", "starred", "author", "title", "url", "content"], ["edition desc"]);
     }
 
     public function testFetchArticlesWithBadIdentifier(): void {

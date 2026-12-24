@@ -50,7 +50,7 @@ use MensBeam\Lax\Entry;
  */
 class Database {
     /** The version number of the latest schema the interface is aware of */
-    public const SCHEMA_VERSION = 8;
+    public const SCHEMA_VERSION = 9;
     /** Makes tag/label association change operations remove members */
     public const ASSOC_REMOVE = 0;
     /** Makes tag/label association change operations add members */
@@ -1313,7 +1313,7 @@ class Database {
         }
         //prepare the necessary statements to perform the update
         if (sizeof($feed->extra->newEntries) || sizeof($feed->extra->updatedEntries)) {
-            $qInsertEnclosure = $this->db->prepare("INSERT INTO arsse_enclosures(article,url,type) values(?,?,?)", 'int', 'str', 'str');
+            $qInsertEnclosure = $this->db->prepare("INSERT INTO arsse_enclosures(article,url,type,preferred,size,duration) values(?,?,?,?,?,?)", 'int', 'str', 'str', 'strict bool', 'int', 'int');
             $qInsertCategory = $this->db->prepare("INSERT INTO arsse_categories(article,name) values(?,?)", 'int', 'str');
             $qInsertEdition = $this->db->prepare("INSERT INTO arsse_editions(article) values(?)", 'int');
         }
@@ -1325,7 +1325,6 @@ class Database {
             $qInsertContent = $this->db->prepareArray("INSERT INTO arsse_article_contents(id, content) values(?,?)", ["int", "str"]);
         }
         if (sizeof($feed->extra->updatedEntries)) {
-            $qDeleteEnclosures = $this->db->prepare("DELETE FROM arsse_enclosures WHERE article = ?", 'int');
             $qDeleteCategories = $this->db->prepare("DELETE FROM arsse_categories WHERE article = ?", 'int');
             $qUpdateArticle = $this->db->prepareArray(
                 "UPDATE arsse_articles SET \"read\" = 0, hidden = ?, url = ?, title = ?, author = ?, published = ?, edited = ?, modified = CURRENT_TIMESTAMP, guid = ?, url_title_hash = ?, url_content_hash = ?, title_content_hash = ? WHERE id = ?",
@@ -1390,7 +1389,9 @@ class Database {
             $articleMap[$k] = $articleID;
             // insert any enclosures
             if ($article->enclosures) {
-                $qInsertEnclosure->run($articleID, $article->enclosures[0]->url->toAsciiString(), $article->enclosures[0]->type);
+                foreach ($article->enclosures as $e) {
+                    $qInsertEnclosure->run($articleID, $e->url->toAsciiString(), $e->type, $e->preferred, $e->size, $e->duration);
+                }
             }
             // insert any categories
             foreach ($categories as $c) {
@@ -1420,10 +1421,17 @@ class Database {
             );
             $qUpdateContent->run($article->extra->scrapedContent ?? $article->extra->content, $articleID);
             // delete all enclosures and categories and re-insert them
-            $qDeleteEnclosures->run($articleID);
             $qDeleteCategories->run($articleID);
             if ($article->enclosures) {
-                $qInsertEnclosure->run($articleID, $article->enclosures[0]->url->toAsciiString(), $article->enclosures[0]->type);
+                $values = [];
+                foreach ($article->enclosures as $e) {
+                    $qInsertEnclosure->run($articleID, $e->url->toAsciiString(), $e->type, $e->preferred, $e->size, $e->duration);
+                    $values[] = $e->url->toAsciiString();
+                }
+                [$clause, $types, $values] = $this->generateIn($values, "text");
+                $this->db->prepareArray("DELETE from arsse_enclosures where article = ? and url not in ($clause)", ["int", $types])->run($articleID, $values);
+            } else {
+                $this->db->prepare("DELETE from arsse_enclosures where article = ?", "int")->run($articleID);
             }
             foreach ($article->categories as $c) {
                 $qInsertCategory->run($articleID, $c);
@@ -1631,8 +1639,8 @@ class Database {
             'modified_date'      => "arsse_articles.modified",                                                                                                                           // The date at which the article was last updated in our database
             'added_date'         => "arsse_articles.added",                                                                                                                              // The date at which the article was created in our database
             'marked_date'        => "$greatest(arsse_articles.modified, coalesce(arsse_articles.marked, '0001-01-01 00:00:00'), coalesce(label_stats.modified, '0001-01-01 00:00:00'))", // The date at which the article metadata was last modified by the user
-            'media_url'          => "arsse_enclosures.url",                                                                                                                              // The URL of the article's enclosure, if any (NOTE: We only use one enclosure, for now)
-            'media_type'         => "arsse_enclosures.type",                                                                                                                             // The Content-Type of the article's enclosure, if any
+            'media_url'          => "first_enclosures.url",                                                                                                                              // The URL of the article's enclosure, if any (NOTE: We only use one enclosure, for now)
+            'media_type'         => "first_enclosures.type",                                                                                                                             // The Content-Type of the article's enclosure, if any
         ];
     }
 
@@ -1684,6 +1692,9 @@ class Database {
             ),
             tagged(subscription,tag_id,tag_name) as (
                 select m.subscription, t.id, t.name from arsse_tag_members as m join arsse_tags as t on t.id = m.tag where t.owner = ? and m.assigned = 1
+            ),
+            first_enclosures as (
+                select article, url, type from (select *, row_number() over(partition by article order by preferred desc, id) as \"row\" from arsse_enclosures) as enc where \"row\" = 1
             )
             select 
                 $outColumns
@@ -1691,7 +1702,7 @@ class Database {
             join arsse_subscriptions on arsse_subscriptions.id = arsse_articles.subscription and arsse_subscriptions.owner = ? and arsse_subscriptions.deleted = 0
             left join arsse_article_contents on arsse_article_contents.id = arsse_articles.id
             left join folder_data on arsse_subscriptions.folder = folder_data.id
-            left join arsse_enclosures on arsse_enclosures.article = arsse_articles.id
+            left join first_enclosures on arsse_articles.id = first_enclosures.article
             left join (
                 select article, max(id) as edition from arsse_editions group by article
             ) as latest_editions on arsse_articles.id = latest_editions.article
@@ -2175,6 +2186,23 @@ class Database {
         }
     }
 
+    /** Returns the enclosures/attachments associated with an article */
+    public function articleEnclosureList(string $user, int $id): Db\Result {
+        $id = $this->articleValidateId($user, $id);
+        return $this->db->prepareArray(
+            "SELECT
+                *
+            from arsse_enclosures
+            join arsse_articles on arsse_enclosures.article = arsse_articles.id
+            join arsse_subscriptions on arsse_articles.subscription = arsse_subscriptions.id
+            where
+                owner = ?
+                and article = ?
+            order by preferred desc",
+            ["str", "int"]
+        )->run($user, $id);
+    }
+
     /** Deletes from the database articles which are beyond the configured clean-up threshold */
     public function articleCleanup(): bool {
         $query = $this->db->prepareArray(
@@ -2284,6 +2312,25 @@ class Database {
         [$in, $inTypes, $inValues] = $this->generateIn($context->editions, "int");
         $out = $this->db->prepare("SELECT id as edition, article from arsse_editions where id in($in)", $inTypes)->run($inValues)->getAll();
         return $out ? array_combine(array_column($out, "edition"), array_column($out, "article")) : [];
+    }
+
+    /** Returns the details of a particular enclosure */
+    public function enclosurePropertiesGet(string $user, int $id): array {
+        $out = $this->db->prepareArray(
+            "SELECT
+                *
+            from arsse_enclosures
+            join arsse_articles on arsse_enclosures.article = arsse_articles.id
+            join arsse_subscriptions on arsse_articles.subscription = arsse_subscriptions.id
+            where
+                arsse_enclosures.id = ?
+                and owner = ?",
+            ["int", "str"]
+        )->run($id, $user)->getRow();
+        if (!$out) {
+            throw new Db\ExceptionInput("subjectMissing", ["action" => __FUNCTION__, "field" => "enclosure", 'id' => $id]);
+        }
+        return $out;
     }
 
     /** Creates a label, and returns its numeric identifier

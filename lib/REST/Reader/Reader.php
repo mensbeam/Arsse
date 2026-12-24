@@ -128,9 +128,8 @@ abstract class Reader extends \JKingWeb\Arsse\REST\AbstractHandler {
     ];
     protected const ACCEPTED_TYPES_OPML = ["application/xml", "text/xml", "text/x-opml"];
 
-    /** @var ServerRequestInterface */
-    protected $request;
-    protected $mode;
+    protected ServerRequestInterface $request;
+    protected int $mode;
 
     public function dispatch(ServerRequestInterface $req): ResponseInterface {
         $method = strtoupper($req->getMethod());
@@ -1251,8 +1250,6 @@ abstract class Reader extends \JKingWeb\Arsse\REST\AbstractHandler {
                 "title",
                 "url",
                 "content",
-                "media_url",
-                "media_type",
             ], $sort) as $i) {
                 // prepare the entry
                 $out[] = [
@@ -1274,7 +1271,9 @@ abstract class Reader extends \JKingWeb\Arsse\REST\AbstractHandler {
                         //'direction' => "ltr", // FIXME: a future feed parser should be able to expose this information; FreshRSS does not include it
                         'content'   => $i['content'],
                     ],
-                    'enclosure'     => isset($i['media_url']) ? [['href' => $i['media_url'], 'type' => $i['media_type']]] : [], // enclosures appear to be a FreshRSS extension
+                    'enclosure'     => array_map(function(array $e) {
+                        return ['href' => $e['url'], 'type' => $e['type']];
+                    }, Arsse::$db->articleEnclosureList(Arsse::$user->id, (int) $i['id'])->getAll()), // enclosures appear to be a FreshRSS extension
                     'author'        => $i['author'],
                     'linkingUsers'  => [],
                     'comments'      => [],

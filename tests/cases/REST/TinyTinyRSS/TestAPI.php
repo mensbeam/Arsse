@@ -79,8 +79,6 @@ class TestAPI extends \JKingWeb\Arsse\Test\AbstractTest {
             'edition'            => 101,
             'subscription'       => 8,
             'fingerprint'        => 'f5cb8bfc1c7396dc9816af212a3e2ac5221585c2a00bf7ccb6aabd95dcfcd6a6:fb0bc8f8cb08913dc5a497db700e327f1d34e4987402687d494a5891f24714d4:18fdd4fa93d693128c43b004399e5c9cea6c261ddfa002518d3669f55d8c2207',
-            'media_url'          => null,
-            'media_type'         => null,
             'note'               => "",
         ],
         [
@@ -99,8 +97,6 @@ class TestAPI extends \JKingWeb\Arsse\Test\AbstractTest {
             'edition'            => 202,
             'subscription'       => 8,
             'fingerprint'        => '0e86d2de822a174fe3c44a466953e63ca1f1a58a19cbf475fce0855d4e3d5153:13075894189c47ffcfafd1dfe7fbb539f7c74a69d35a399b3abf8518952714f9:2abd0a8cba83b8214a66c8f0293ba63e467d720540e29ff8ddcdab069d4f1c9e',
-            'media_url'          => "http://example.com/text",
-            'media_type'         => "text/plain",
             'note'               => "Note 2",
         ],
     ];
@@ -1418,6 +1414,8 @@ LONG_STRING;
         \Phake::when(Arsse::$db)->articleList($this->anything(), $this->equalTo((new Context)->articles([101, 102])), $this->anything())->thenReturn(new Result(self::v($this->articles)));
         \Phake::when(Arsse::$db)->articleList($this->anything(), $this->equalTo((new Context)->articles([101])), $this->anything())->thenReturn(new Result(self::v([$this->articles[0]])));
         \Phake::when(Arsse::$db)->articleList($this->anything(), $this->equalTo((new Context)->articles([102])), $this->anything())->thenReturn(new Result(self::v([$this->articles[1]])));
+        \Phake::when(Arsse::$db)->articleEnclosureList($this->anything(), 101)->thenReturn(new Result([]));
+        \Phake::when(Arsse::$db)->articleEnclosureList($this->anything(), 102)->thenReturn(new Result([['id' => 2112, 'article' => 102, 'url' => "http://example.com/text", 'type' => "text/plain", 'title' => "Abstract", 'duration' => 65535]]));
         $this->assertMessage($exp, $this->req($in));
     }
 
@@ -1462,11 +1460,11 @@ LONG_STRING;
                 'feed_title'  => "Feed 11",
                 'attachments' => [
                     [
-                        'id'           => "0",
+                        'id'           => "2112",
                         'content_url'  => "http://example.com/text",
                         'content_type' => "text/plain",
-                        'title'        => "",
-                        'duration'     => "",
+                        'title'        => "Abstract",
+                        'duration'     => "65535",
                         'width'        => "",
                         'height'       => "",
                         'post_id'      => "102",
@@ -1499,6 +1497,8 @@ LONG_STRING;
         \Phake::when(Arsse::$db)->articleList($this->anything(), $this->equalTo((new Context)->articles([101, 102])), $this->anything())->thenReturn(new Result(self::v($this->articles)));
         \Phake::when(Arsse::$db)->articleList($this->anything(), $this->equalTo((new Context)->articles([101])), $this->anything())->thenReturn(new Result(self::v([$this->articles[0]])));
         \Phake::when(Arsse::$db)->articleList($this->anything(), $this->equalTo((new Context)->articles([102])), $this->anything())->thenReturn(new Result(self::v([$this->articles[1]])));
+        \Phake::when(Arsse::$db)->articleEnclosureList($this->anything(), 101)->thenReturn(new Result([]));
+        \Phake::when(Arsse::$db)->articleEnclosureList($this->anything(), 102)->thenReturn(new Result([['id' => 2112, 'article' => 102, 'url' => "http://example.com/text", 'type' => "text/plain", 'title' => "Abstract", 'duration' => 65535]]));
         $this->assertMessage($exp, $this->req($in));
     }
 
@@ -1540,11 +1540,11 @@ LONG_STRING;
                 'feed_title'  => "Feed 11",
                 'attachments' => [
                     [
-                        'id'           => "0",
+                        'id'           => "2112",
                         'content_url'  => "http://example.com/text",
                         'content_type' => "text/plain",
-                        'title'        => "",
-                        'duration'     => "",
+                        'title'        => "Abstract",
+                        'duration'     => "65535",
                         'width'        => "",
                         'height'       => "",
                         'post_id'      => "102",
@@ -1568,7 +1568,7 @@ LONG_STRING;
     }
 
     #[DataProvider("provideHeadlines")]
-    public function testRetrieveHeadlines(bool $full, array $in, $out, Context $c, array $fields, array $order, ResponseInterface $exp): void {
+    public function testRetrieveHeadlines(bool $full, array $in, Result|AbstractException|null $out, Context $c, array $fields, array $order, ResponseInterface $exp): void {
         $base = ['op' => $full ? "getHeadlines" : "getCompactHeadlines", 'sid' => "PriestsOfSyrinx"];
         $in = array_merge($base, $in);
         $action = ($out instanceof \Exception) ? "thenThrow" : "thenReturn";
@@ -1682,6 +1682,8 @@ LONG_STRING;
         \Phake::when(Arsse::$db)->articleList(\Phake::anyParameters())->thenReturn(self::generateHeadlines(1));
         \Phake::when(Arsse::$db)->articleCount(\Phake::anyParameters())->thenReturn(0);
         \Phake::when(Arsse::$db)->articleCount($this->anything(), $this->equalTo((new Context)->unread(true)->hidden(false)))->thenReturn(1);
+        \Phake::when(Arsse::$db)->articleEnclosureList(\Phake::anyParameters())->thenReturn(new Result([]));
+        \Phake::when(Arsse::$db)->articleEnclosureList($this->anything(), 2112)->thenReturn(new Result([['id' => 4400, 'article' => 2112, 'url' => "http://example.com/text", 'type' => "text/plain", 'title' => "Abstract", 'duration' => 65535]]));
         // sanity check; this makes sure extra fields are not included in default situations
         $test = $this->req($in[0]);
         $this->assertMessage(self::outputHeadlines(1), $test);
@@ -1696,11 +1698,11 @@ LONG_STRING;
         $test = $this->req($in[2]);
         $exp = [
             [
-                'id'           => "0",
+                'id'           => "4400",
                 'content_url'  => "http://example.com/text",
                 'content_type' => "text/plain",
-                'title'        => "",
-                'duration'     => "",
+                'title'        => "Abstract",
+                'duration'     => "65535",
                 'width'        => "",
                 'height'       => "",
                 'post_id'      => "2112",
@@ -1789,8 +1791,6 @@ LONG_STRING;
                 'edition'            => 101,
                 'subscription'       => 12,
                 'fingerprint'        => 'f5cb8bfc1c7396dc9816af212a3e2ac5221585c2a00bf7ccb6aabd95dcfcd6a6:fb0bc8f8cb08913dc5a497db700e327f1d34e4987402687d494a5891f24714d4:18fdd4fa93d693128c43b004399e5c9cea6c261ddfa002518d3669f55d8c2207',
-                'media_url'          => null,
-                'media_type'         => null,
                 'note'               => "",
             ],
             [
@@ -1809,8 +1809,6 @@ LONG_STRING;
                 'edition'            => 202,
                 'subscription'       => 8,
                 'fingerprint'        => '0e86d2de822a174fe3c44a466953e63ca1f1a58a19cbf475fce0855d4e3d5153:13075894189c47ffcfafd1dfe7fbb539f7c74a69d35a399b3abf8518952714f9:2abd0a8cba83b8214a66c8f0293ba63e467d720540e29ff8ddcdab069d4f1c9e',
-                'media_url'          => "http://example.com/text",
-                'media_type'         => "text/plain",
                 'note'               => "Note 2",
             ],
         ]));

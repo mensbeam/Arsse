@@ -6,7 +6,7 @@
     <dt>dbDriver identifier</dt>
         <dd>sqlite3</dd>
     <dt>Minimum version</dt>
-        <dd>3.8.3</dd>
+        <dd>3.25.0</dd>
     <dt>Configuration</dt>
         <dd><a href="../Configuration.html#page_Database_settings">General</a>, <a href="../Configuration.html#page_Database_settings_specific_to_SQLite_3">Specific</a></dd>
 </dl>

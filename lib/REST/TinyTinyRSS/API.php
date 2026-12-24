@@ -963,7 +963,7 @@ class API extends \JKingWeb\Arsse\REST\AbstractHandler {
         return ['status' => "OK"];
     }
 
-    protected function labelIn($id, bool $throw = true): int {
+    protected function labelIn(int|string|null $id, bool $throw = true): int {
         if (!(V::int($id) & V::NEG) || $id > (-1 - self::LABEL_OFFSET)) {
             if ($throw) {
                 throw new Exception("INCORRECT_USAGE");
@@ -974,7 +974,7 @@ class API extends \JKingWeb\Arsse\REST\AbstractHandler {
         return abs($id) - self::LABEL_OFFSET;
     }
 
-    protected function labelOut($id): int {
+    protected function labelOut(int|string $id): int {
         return (int) $id * -1 - self::LABEL_OFFSET;
     }
 
@@ -1240,8 +1240,6 @@ class API extends \JKingWeb\Arsse\REST\AbstractHandler {
             "subscription_title",
             "note",
             "content",
-            "media_url",
-            "media_type",
         ];
         foreach (Arsse::$db->articleList(Arsse::$user->id, (new Context)->articles($articles), $columns) as $article) {
             $out[] = [
@@ -1258,16 +1256,18 @@ class API extends \JKingWeb\Arsse\REST\AbstractHandler {
                 'updated'     => Date::transform($article['edited_date'], "unix", "sql"),
                 'feed_id'     => (string) $article['subscription'], // string cast to be consistent with TTRSS
                 'feed_title'  => $article['subscription_title'],
-                'attachments' => $article['media_url'] ? [[
-                    'id'           => (string) 0, // string cast to be consistent with TTRSS; nonsense ID because we don't use them for enclosures
-                    'content_url'  => $article['media_url'],
-                    'content_type' => $article['media_type'],
-                    'title'        => "",
-                    'duration'     => "",
-                    'width'        => "",
-                    'height'       => "",
-                    'post_id'      => (string) $article['id'], // string cast to be consistent with TTRSS
-                ]] : [], // TODO: We need to support multiple enclosures
+                'attachments' => array_map(function(array $e) {
+                    return [
+                        'id'           => (string) $e['id'], // string cast to be consistent with TTRSS
+                        'content_url'  => $e['url'],
+                        'content_type' => $e['type'],
+                        'title'        => $e['title'],
+                        'duration'     => (string) $e['duration'],
+                        'width'        => "",
+                        'height'       => "",
+                        'post_id'      => (string) $e['article'], // string cast to be consistent with TTRSS
+                    ];
+                }, Arsse::$db->articleEnclosureList(Arsse::$user->id, (int) $article['id'])->getAll()),
                 'score'   => 0, // score is not implemented as it is not modifiable from the TTRSS API
                 'note'    => strlen((string) $article['note']) ? $article['note'] : null,
                 'lang'    => "", // FIXME: picoFeed should be able to retrieve this information
@@ -1277,7 +1277,7 @@ class API extends \JKingWeb\Arsse\REST\AbstractHandler {
         return $out;
     }
 
-    protected function articleLabelList(array $labels, $id): array {
+    protected function articleLabelList(array $labels, int|string $id): array {
         $out = [];
         if (!$labels) {
             return $out;
@@ -1302,7 +1302,7 @@ class API extends \JKingWeb\Arsse\REST\AbstractHandler {
             'limit'     => $data['limit'],
             'skip'      => $data['skip'],
         ];
-        $data = $this->normalizeInput($data, self::VALID_INPUT, "unix");
+        $data = $this->normalizeInput($data);
         // fetch the list of IDs
         $out = [];
         try {
@@ -1344,10 +1344,6 @@ class API extends \JKingWeb\Arsse\REST\AbstractHandler {
             if ($data['show_content'] || $data['show_excerpt']) {
                 $columns[] = "content";
             }
-            if ($data['include_attachments']) {
-                $columns[] = "media_url";
-                $columns[] = "media_type";
-            }
             foreach ($this->fetchArticles($data, $columns) as $article) {
                 $row = [
                     'id'                         => (int) $article['id'],
@@ -1383,16 +1379,18 @@ class API extends \JKingWeb\Arsse\REST\AbstractHandler {
                     $row['excerpt'] = grapheme_substr($text, 0, self::LIMIT_EXCERPT).(grapheme_strlen($text) > self::LIMIT_EXCERPT ? "…" : ""); // add an ellipsis if the string is longer than N characters
                 }
                 if ($data['include_attachments']) {
-                    $row['attachments'] = $article['media_url'] ? [[
-                        'id'           => (string) 0, // string cast to be consistent with TTRSS; nonsense ID because we don't use them for enclosures
-                        'content_url'  => $article['media_url'],
-                        'content_type' => $article['media_type'],
-                        'title'        => "",
-                        'duration'     => "",
-                        'width'        => "",
-                        'height'       => "",
-                        'post_id'      => (string) $article['id'], // string cast to be consistent with TTRSS
-                    ]] : []; // TODO: We need to support multiple enclosures
+                    $row['attachments'] = array_map(function(array $e) {
+                        return [
+                            'id'           => (string) $e['id'], // string cast to be consistent with TTRSS
+                            'content_url'  => $e['url'],
+                            'content_type' => $e['type'],
+                            'title'        => $e['title'],
+                            'duration'     => (string) $e['duration'],
+                            'width'        => "",
+                            'height'       => "",
+                            'post_id'      => (string) $e['article'], // string cast to be consistent with TTRSS
+                        ];
+                    }, Arsse::$db->articleEnclosureList(Arsse::$user->id, (int) $article['id'])->getAll());
                 }
                 $out[] = $row;
             }
